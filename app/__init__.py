@@ -11,4 +11,6 @@ def create_app(config_class=Config):
     db.__init__(app)
     migrate.__init__(app, db)
 
+    from app import models
+
     return app
