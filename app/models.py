@@ -1,13 +1,30 @@
 from datetime import datetime, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.extensions import db
+from enum import Enum
+
+
+class Gender(str, Enum):
+    MALE = "Male"
+    FEMALE = "Female"
 
 
 class User(db.Model):
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
+    first_name = db.Column(db.String(100), nullable=False)
+    middle_name = db.Column(db.String(100), nullable=True)
+    last_name = db.Column(db.String(100), nullable=False)
+    suffix = db.Column(db.String(100), nullable=True)
+    gender = db.Column(
+        db.Enum(
+            Gender,
+            values_callable=lambda obj: [e.value for e in obj],
+            name="gender_enum",
+        ),
+        nullable=False,
+    )
     email = db.Column(db.String(120), unique=True, nullable=False)
     phone = db.Column(db.String(20))
     password_hash = db.Column(db.String(256), nullable=False)

@@ -13,4 +13,10 @@ def create_app(config_class=Config):
 
     from app import models
 
+    from app.admin import admin_bp
+    from app.auth import auth_bp
+
+    app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+
     return app
