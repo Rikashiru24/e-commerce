@@ -10,7 +10,7 @@ class Config:
     SQLALCHEMY_DATABASE_URI = URL.create(
         "mysql+pymysql",
         username=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
+        password=os.getenv("DB_PASSWORD") or None,
         host=os.getenv("DB_HOST"),
         database=os.getenv("DB_NAME"),
         port=os.getenv("DB_PORT", 3306),
