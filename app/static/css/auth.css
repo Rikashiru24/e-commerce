@@ -1,0 +1,411 @@
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #F5F6F2;
+    color: #202B26;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+
+
+.auth-layout {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 24px;
+    padding: 24px;
+}
+
+
+
+
+.auth-banner {
+    background: #193B32;
+    color: #FFFFFF;
+    border-radius: 24px;
+    padding: 48px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    min-height: calc(100vh - 48px);
+    overflow: hidden;
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand span {
+    color: #A8C8AD;
+}
+
+.banner-content {
+    max-width: 490px;
+}
+
+.eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #83AA91;
+    margin-bottom: 18px;
+}
+
+.banner-content h1 {
+    font-size: clamp(38px, 4vw, 60px);
+    line-height: 1.12;
+    margin-bottom: 22px;
+    letter-spacing: -2px;
+}
+
+.banner-content h1 span {
+    display: block;
+    color: #A8C8AD;
+}
+
+.banner-content > p {
+    max-width: 390px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #D0DDD4;
+}
+
+.banner-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 32px;
+    padding: 12px 16px;
+
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 30px;
+
+    font-size: 12px;
+    color: #E4EEE7;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #A8C8AD;
+    border-radius: 50%;
+}
+
+.banner-footer {
+    font-size: 12px;
+    color: #A9BDB0;
+}
+
+
+
+
+.auth-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: #FFFFFF;
+
+    padding: 42px;
+    border-radius: 20px;
+
+    box-shadow: 0 10px 40px rgba(25, 59, 50, 0.06);
+}
+
+.auth-card h2 {
+    font-size: 30px;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+}
+
+.description {
+    font-size: 14px;
+    color: #858B87;
+    margin-bottom: 30px;
+}
+
+
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #34443B;
+}
+
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 48px;
+    padding: 0 15px;
+
+    border: 1px solid #E0E5E0;
+    border-radius: 8px;
+
+    background: #FFFFFF;
+    color: #202B26;
+
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s ease;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #47765D;
+    box-shadow: 0 0 0 3px rgba(71, 118, 93, 0.10);
+}
+
+.form-group select {
+    cursor: pointer;
+}
+
+
+.form-group input::placeholder {
+    color: #AAB0AB;
+}
+
+.form-group input:focus {
+    border-color: #47765D;
+    box-shadow: 0 0 0 3px rgba(71, 118, 93, 0.10);
+}
+
+.form-group small {
+    font-size: 11px;
+    color: #929A94;
+}
+
+
+
+
+.submit-btn {
+    width: 100%;
+    height: 50px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 10px;
+
+    background: #193B32;
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.submit-btn:hover {
+    background: #285747;
+}
+
+.submit-btn span {
+    font-size: 19px;
+}
+
+
+
+
+
+.login-prompt {
+    margin-top: 26px;
+    text-align: center;
+
+    font-size: 13px;
+    color: #858B87;
+}
+
+.login-prompt a {
+    color: #285747;
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+.login-prompt a:hover {
+    text-decoration: underline;
+}
+
+
+
+
+@media (max-width: 950px) {
+
+    .auth-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-banner {
+        min-height: 300px;
+        padding: 32px;
+    }
+
+    .banner-content h1 {
+        font-size: 40px;
+    }
+
+    .auth-main {
+        padding: 20px;
+    }
+}
+
+
+@media (max-width: 520px) {
+
+    .auth-layout {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .auth-banner {
+        min-height: 250px;
+        padding: 25px;
+        border-radius: 16px;
+    }
+
+    .banner-content h1 {
+        font-size: 34px;
+    }
+
+    .banner-content > p {
+        font-size: 13px;
+    }
+
+    .banner-footer {
+        margin-top: 25px;
+    }
+
+    .auth-main {
+        padding: 12px 0;
+    }
+
+    .auth-card {
+        padding: 28px 22px;
+    }
+
+    .auth-card h2 {
+        font-size: 26px;
+    }
+}
+
+
+/* CUSTOMER NAME GRID */
+
+.name-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+}
+
+.form-group .optional {
+    font-size: 11px;
+    font-weight: 400;
+    color: #929A94;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 520px) {
+    .name-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+/* Suffix dropdown placeholder color */
+#suffix {
+    color: #AAB0AB;
+}
+
+/* Change text to dark when a suffix is selected */
+#suffix:has(option:not([value=""]):checked) {
+    color: #202B26;
+}
+
+/* Dropdown options */
+#suffix option {
+    color: #202B26;
+}
+
+
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.password-field input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #929A94;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.password-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+.password-toggle:hover {
+    color: #193B32;
+}
+
+.password-toggle .eye-off-icon {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .eye-icon {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .eye-off-icon {
+    display: block;
+}
