@@ -12,6 +12,7 @@ flask-wtf = "*"
 email-validator = "*"
 pillow = "*"
 pymysql = "*"
+python-dotenv = "*"
 
 [dev-packages]
 
