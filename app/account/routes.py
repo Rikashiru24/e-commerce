@@ -31,11 +31,11 @@ def registration():
     is_valid, result = check_email_validity(email)
     if not is_valid:
         flash(result, "error")
-        return redirect(url_for("account_bp.register_page"))
+        return redirect(url_for("account.register_page"))
 
     if User.query.filter_by(email=email).first():
         flash("An account with that email already exists.", "error")
-        return redirect(url_for("account_bp.register_page"))
+        return redirect(url_for("account.register_page"))
 
     new_user = User(
         first_name=first_name,
@@ -53,12 +53,12 @@ def registration():
         db.session.add(new_user)
         db.session.commit()
         flash("Account created successfully! Please log in.", "success")
-        return redirect(url_for("account_bp.login_page"))
+        return redirect(url_for("account.login_page"))
     except IntegrityError:
         db.session.rollback()
         flash("Database error: Email or phone number may already be in use.", "error")
-        return redirect(url_for("account_bp.register_page"))
+        return redirect(url_for("account.register_page"))
     except Exception as e:
         db.session.rollback()
         flash("An unexpected error occurred. Please try again.", "error")
-        return redirect(url_for("account_bp.register_page"))
+        return redirect(url_for("account.register_page"))
