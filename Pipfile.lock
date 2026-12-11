@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "0167a1f3d901bd0a340820e416ab67185c300165c80d3f5be95d1ad807b0a7cc"
+            "sha256": "0a3fafd47cfc3e01fbba3c72959d4306d895b5309f1ba37cd4e2230e7823a0e1"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -380,6 +380,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.11'",
             "version": "==13.0.0"
+        },
+        "pyjwt": {
+            "hashes": [
+                "sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+                "sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.9'",
+            "version": "==2.15.1"
         },
         "pymysql": {
             "hashes": [

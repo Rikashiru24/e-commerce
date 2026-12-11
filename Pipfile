@@ -13,6 +13,7 @@ email-validator = "*"
 pillow = "*"
 pymysql = "*"
 python-dotenv = "*"
+pyjwt = "*"
 
 [dev-packages]
 

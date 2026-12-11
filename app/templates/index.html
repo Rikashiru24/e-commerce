@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | E-Commerce Market</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="nav-container">
+
+            <a href="home.html" class="brand">
+                E-<span>Commerce Market.</span>
+            </a>
+
+            <nav class="navbar" aria-label="Main navigation">
+                <a href="home.html" class="active">Home</a>
+                <a href="#products">Shop</a>
+                <a href="#filters">Categories</a>
+                <a href="#products" id="deals-link">Deals</a>
+                <a href="login.html">Account</a>
+            </nav>
+
+            <form class="search-bar" id="search-form">
+                <input
+                    type="search"
+                    id="search-input"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                >
+                <button type="submit">Search</button>
+            </form>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="hero-content">
+                <span class="eyebrow">YOUR EVERYDAY FINDS</span>
+
+                <h1>Discover something<br>you'll love.</h1>
+
+                <p>
+                    Explore our everyday essentials.
+                    Shop conveniently and pay when your order arrives.
+                </p>
+
+                <a href="#products" class="primary-btn">
+                    Shop Now →
+                </a>
+            </div>
+        </section>
+
+        <div class="shop-layout">
+
+            <section class="products-section" id="products">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">EXPLORE OUR COLLECTION</span>
+                        <h2 id="section-title">All Products</h2>
+                    </div>
+
+                    <select id="sort-products" aria-label="Sort products">
+                        <option value="default">Default sorting</option>
+                        <option value="low">Price: Low to High</option>
+                        <option value="high">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+                </div>
+
+                <p class="product-results" id="product-results" aria-live="polite"></p>
+
+                <div class="product-grid" id="product-grid"></div>
+
+                <div class="empty-state" id="empty-state" hidden>
+                    <h3>No products found</h3>
+                    <p>Try changing your search or filters.</p>
+                    <button type="button" class="primary-btn" id="clear-results">
+                        Clear Filters
+                    </button>
+                </div>
+
+            </section>
+
+            <aside class="sidebar" id="filters">
+
+                <div class="sidebar-heading">
+                    <h2>Filters</h2>
+                    <button type="button" id="reset-filters">Reset</button>
+                </div>
+
+                <fieldset class="filter-group">
+                    <legend>Availability</legend>
+
+                    <label>
+                        <input type="checkbox" name="availability" value="in-stock">
+                        In Stock
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="availability" value="out-of-stock">
+                        Out of Stock
+                    </label>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                    <legend>Categories</legend>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Fashion">
+                        Fashion
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Electronics">
+                        Electronics
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Home">
+                        Home
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Beauty">
+                        Beauty
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="category" value="Accessories">
+                        Accessories
+                    </label>
+                </fieldset>
+
+                <div class="filter-group">
+                    <h3>Price Range</h3>
+
+                    <input
+                        type="range"
+                        id="price-range"
+                        min="0"
+                        max="5000"
+                        step="50"
+                        value="5000"
+                        aria-label="Maximum product price"
+                    >
+
+                    <div class="price-labels">
+                        <span>₱0</span>
+                        <span id="price-value">₱5,000</span>
+                    </div>
+                </div>
+
+                <button type="button" class="primary-btn filter-btn" id="apply-filters">
+                    View Results
+                </button>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+
+        <div class="footer-grid">
+
+            <div class="footer-column">
+                <h3>About Us</h3>
+                <p>
+                    E-Commerce Market is your everyday
+                    shopping destination.
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Customer Service</h3>
+                <a href="login.html">My Account</a>
+                <a href="login.html">Track My Order</a>
+                <p>Cash on Delivery</p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Contact</h3>
+                <p>Contact details coming soon.</p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Social Media</h3>
+                <p>Social links coming soon.</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            © 2026 E-Commerce Market. All rights reserved.
+        </div>
+
+    </footer>
+
+    <script src="../static/js/script.js"></script>
+
+</body>
+</html>
