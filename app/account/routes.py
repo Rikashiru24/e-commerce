@@ -45,9 +45,9 @@ def registration():
         gender=gender,
         email=email,
         phone=phone,
-        password=User.set_password(password=password),
         is_admin=is_admin,
     )
+    new_user.set_password(password=password)
 
     try:
         db.session.add(new_user)
