@@ -7,7 +7,8 @@
 
     <title>Login | E-Commerce Market</title>
 
-<link rel="stylesheet" href="../../static/css/auth.css"></head>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
 
 <body>
 
@@ -15,7 +16,7 @@
 
         <section class="auth-banner">
 
-            <a href="../index.html" class="brand">
+            <a href="{{ url_for('shop.homepage') }}" class="brand">
                 E-<span>Commerce Market.</span>
             </a>
 
@@ -59,7 +60,8 @@
                     Enter your account details to continue.
                 </p>
 
-                <form method="POST">
+                <form id="login-form" action="{{ url_for('auth.login') }}" method="POST">
+
 
                     <div class="form-group">
 
@@ -151,8 +153,10 @@
                         </label>
 
                     </div>
+                    
+                    <div id="login-error" class="login-error" role="alert" hidden></div>          
 
-                    <button type="submit" class="submit-btn">
+                    <button type="submit" class="submit-btn">                              
                         Sign in <span>→</span>
                     </button>
 
@@ -162,11 +166,11 @@
 
                     Don't have an account?
 
-                    <a href="../account/register.html">Register</a>
+                    <a href="{{ url_for('account.register_page') }}">Register</a>
 
                 </div>
 
-                <a href="../index.html" class="guest-link">
+                <a href="{{ url_for('shop.homepage') }}" class="guest-link">
                     Continue shopping as guest →
                 </a>
 
@@ -176,7 +180,7 @@
 
     </main>
 
-    <script src="../../static/js/auth.js"></script>
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 
 </body>
 </html>

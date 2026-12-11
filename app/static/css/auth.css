@@ -577,6 +577,19 @@ a {
     box-shadow: 0 0 0 3px rgba(163, 61, 61, 0.10);
 }
 
+.login-error {
+    color: #b42318;
+    background-color: #fef3f2;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.login-error[hidden] {
+    display: none;
+}
 
 
 
