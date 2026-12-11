@@ -409,3 +409,94 @@ a {
 .password-toggle[aria-pressed="true"] .eye-off-icon {
     display: block;
 }
+
+
+.gender-group {
+    margin-bottom: 19px;
+}
+
+.field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #34443B;
+}
+
+.gender-options {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.gender-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #34443B;
+    cursor: pointer;
+}
+
+.gender-options input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    accent-color: #193B32;
+    cursor: pointer;
+}
+
+
+.login-card {
+    max-width: 460px;
+    padding: 42px;
+}
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 5px 0 24px;
+}
+
+.remember-me {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #34443B;
+    cursor: pointer;
+}
+
+.remember-me input {
+    width: 16px;
+    height: 16px;
+    accent-color: #193B32;
+    cursor: pointer;
+}
+
+.guest-link {
+    display: block;
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #E0E5E0;
+    font-size: 13px;
+    color: #729C83;
+    transition: 0.2s ease;
+}
+
+.guest-link:hover {
+    color: #193B32;
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    .login-card {
+        padding: 28px 22px;
+    }
+}
+
