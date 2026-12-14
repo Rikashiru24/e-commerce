@@ -3,6 +3,7 @@ import jwt
 from datetime import datetime, timedelta, timezone
 from flask import current_app, request, jsonify
 from functools import wraps
+import uuid
 
 
 def get_jwt_secret():
@@ -23,7 +24,8 @@ def create_access_token(user_id, expires_minutes=30):
         "sub": str(user_id),
         "iat": now,
         "exp": now + timedelta(minutes=expires_minutes),
-        "type": "access"
+        "type": "access",
+        "jti": str(uuid.uuid4())
     }
 
     token = jwt.encode(
@@ -42,8 +44,8 @@ def verify_access_token(token):
             get_jwt_secret(),
             algorithms=["HS256"],
             options={
-                "require": ["sub", "iat", "exp"]
-            }
+                "require": ["sub", "iat", "exp", "jti"]
+            } 
         )
 
         if payload.get("type") != "access":
