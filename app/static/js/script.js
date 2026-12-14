@@ -243,36 +243,6 @@ priceValue.textContent = formatPrice(Number(priceRange.value));
 
 renderProducts(products);
 
-// Authentication
-
-const accountLink = document.getElementById("account-link");
-const token = sessionStorage.getItem("authToken");
-
-if (accountLink && token) {
-
-    fetch("/shop/profile", {
-        method: "GET",
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Failed to retrieve customer profile.");
-        }
-
-        return response.json();
-    })
-    .then(data => {
-        console.log(data);
-        accountLink.textContent = `Hello, ${data.first_name}!`;
-    })
-    .catch(error => {
-        console.error("Error fetching profile:", error);
-    });
-
-}
-
 
 // ACCOUNT DROPDOWN
 
@@ -313,16 +283,4 @@ if (accountButton && accountDropdown) {
 
 
 
-const logoutButton = document.getElementById("logout-button");
 
-if (logoutButton) {
-
-    logoutButton.addEventListener("click", () => {
-
-        sessionStorage.removeItem("authToken");
-
-        window.location.href = logoutButton.dataset.loginUrl;
-
-    });
-
-}

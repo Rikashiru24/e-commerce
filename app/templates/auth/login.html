@@ -153,8 +153,20 @@
                         </label>
 
                     </div>
-                    
-                    <div id="login-error" class="login-error" role="alert" hidden></div>          
+                      
+
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                <div class="flash-messages" role="alert">
+                                    {% for category, message in messages %}
+                                        <div class="flash-message {{ 'error' if category in ['error', 'danger'] else category }}">
+                                            {{ message }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+
 
                     <button type="submit" class="submit-btn">                              
                         Sign in <span>→</span>

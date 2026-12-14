@@ -18,7 +18,15 @@
                     E-<span>Commerce Market.</span>
                 </a>
 
-                <span id="account-link" class="account-greeting"></span>
+                    {% if user %}
+                        <span class="account-greeting">
+                            Hello, {{ user.first_name }}!
+                        </span>
+                    {% else %}
+                        <span class="account-greeting">
+                            Welcome, Guest!
+                        </span>
+                    {% endif %}
 
             </div>
 
@@ -69,14 +77,23 @@
 
                     <hr>
 
-                    <button
-                        type="button"
-                        class="dropdown-item logout-item"
-                        id="logout-button"
-                        data-login-url="{{ url_for('account.login_page') }}"
-                    >
-                        Log Out
-                    </button>
+                    
+                    {% if user %}
+                    <form action="{{ url_for('auth.logout') }}" method="POST">
+                        <button
+                            type="submit"
+                            class="dropdown-item logout-item"
+                        >
+                            Log Out
+                        </button>
+                    </form>
+                    {% else %}
+                        <a href="{{ url_for('account.login_page') }}"
+                        class="dropdown-item">
+                            Sign In
+                        </a>
+                    {% endif %}
+
 
                 </div>
 

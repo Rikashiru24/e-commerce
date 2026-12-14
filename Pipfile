@@ -8,12 +8,12 @@ flask = "*"
 flask-sqlalchemy = "*"
 flask-migrate = "*"
 flask-login = "*"
-flask-wtf = "*"
 email-validator = "*"
 pillow = "*"
 pymysql = "*"
 python-dotenv = "*"
 pyjwt = "*"
+flask-wtf = "*"
 
 [dev-packages]
 

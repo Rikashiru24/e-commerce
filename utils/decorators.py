@@ -1,7 +1,7 @@
 
 import jwt
 from datetime import datetime, timedelta, timezone
-from flask import current_app, request, jsonify
+from flask import current_app, request, flash, redirect, url_for
 from functools import wraps
 import uuid
 
@@ -59,21 +59,66 @@ def verify_access_token(token):
     except jwt.InvalidTokenError:
         return None
     
+
+
 def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        auth_header = request.headers.get('Authorization')
 
-        if not auth_header:
-            return jsonify({"message": "Authorization header is missing."}), 401
-        parts = auth_header.split()
-        if len(parts) != 2 or parts[0].lower() != "bearer":
-            return jsonify({"message": "Invalid authorization header format."}), 401    
-        token = parts[1]
-        
+        token = request.cookies.get("access_token")
+
+        if not token:
+            flash("Please log in to access this page.", "error")
+            return redirect(url_for("account.login_page"))
+
         payload = verify_access_token(token)
+
         if not payload:
-            return jsonify({"message": "Invalid or expired token."}), 401
+            flash("Your session is invalid or expired. Please log in again.", "error")
+
+            response = redirect(url_for("account.login_page"))
+            response.delete_cookie("access_token", path="/")
+
+            return response
+
+        from app.models import TokenBlocklist
+
+        revoked_token = TokenBlocklist.query.filter_by(
+            jti=payload["jti"]
+        ).first()
+
+        if revoked_token:
+            flash("Your session has been revoked. Please log in again.", "error")
+
+            response = redirect(url_for("account.login_page"))
+            response.delete_cookie("access_token", path="/")
+
+            return response
 
         return f(payload, *args, **kwargs)
+
     return decorated
+
+
+def admin_required(f):
+    @wraps(f)
+    @token_required
+    def decorated(payload, *args, **kwargs):
+
+        from app.models import User
+
+        user = User.query.filter_by(
+            id=int(payload["sub"])
+        ).first()
+
+        if not user or not user.is_admin:
+            flash(
+                "Administrator access is required.",
+                "error"
+            )
+            return redirect(url_for("shop.homepage"))
+
+        return f(payload, *args, **kwargs)
+
+    return decorated
+
