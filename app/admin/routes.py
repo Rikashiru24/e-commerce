@@ -1,4 +1,3 @@
-
 from flask import render_template
 from app.admin import admin_bp
 
@@ -9,9 +8,8 @@ from utils.decorators import admin_required
 @admin_required
 def admin_dashboard(payload):
 
-    return render_template(
-        "admin/admin_portal.html"
-    )
+    return render_template("admin/admin_portal.html")
+
 
 from flask import request, render_template, redirect, url_for, flash
 from app.models import Category, Product

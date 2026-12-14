@@ -1,12 +1,4 @@
-
-from flask import (
-    current_app,
-    request,
-    make_response,
-    redirect,
-    url_for,
-    flash
-)
+from flask import current_app, request, make_response, redirect, url_for, flash
 
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -43,9 +35,9 @@ def login():
     token = create_access_token(user.id)
 
     if user.is_admin:
-        response = make_response(redirect(url_for("admin_portal.html")))
+        response = make_response(redirect(url_for("admin.admin_dashboard")))
     else:
-        response = make_response(redirect(url_for("customer_portal.html")))
+        response = make_response(redirect(url_for("customer/customer_portal.html")))
 
     response.set_cookie(
         "access_token", token, httponly=True, samesite="Lax", secure=False
@@ -65,17 +57,13 @@ def logout(payload):
         return redirect(url_for("account.login_page"))
 
     try:
-        revoked_token = TokenBlocklist.query.filter_by(
-            jti=jti
-        ).first()
+        revoked_token = TokenBlocklist.query.filter_by(jti=jti).first()
 
         if not revoked_token:
 
             revoked_token = TokenBlocklist(
                 jti=jti,
-                revoked_at=datetime.now(
-                    ZoneInfo("Asia/Manila")
-                ).replace(tzinfo=None)
+                revoked_at=datetime.now(ZoneInfo("Asia/Manila")).replace(tzinfo=None),
             )
 
             db.session.add(revoked_token)
@@ -86,9 +74,6 @@ def logout(payload):
 
     db.session.rollback()
 
-    flash(
-        "Unable to complete logout. Please try again.",
-        "error"
-    )
+    flash("Unable to complete logout. Please try again.", "error")
 
     return redirect(url_for("shop.homepage"))
