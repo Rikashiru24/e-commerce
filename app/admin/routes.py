@@ -122,6 +122,7 @@ def create_products(payload):
         db.session.rollback()
         if uploaded_s3_key:
             delete_from_s3(uploaded_s3_key)
+        flash(f"Error: {db_err}")
 
         flash("Failed to save product. All changes were rolled back.", "danger")
         return redirect(url_for("admin.admin_dashboard"))
