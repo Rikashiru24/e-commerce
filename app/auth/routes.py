@@ -37,7 +37,7 @@ def login():
     if user.is_admin:
         response = make_response(redirect(url_for("admin.admin_dashboard")))
     else:
-        response = make_response(redirect(url_for("customer/customer_portal.html")))
+        response = make_response(redirect(url_for("shop.customer_profile")))
 
     response.set_cookie(
         "access_token", token, httponly=True, samesite="Lax", secure=False
