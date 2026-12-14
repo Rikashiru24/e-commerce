@@ -1,13 +1,6 @@
 from flask import render_template
 from app.admin import admin_bp
-
 from utils.decorators import admin_required
-
-
-@admin_bp.route("/", methods=["GET"])
-@admin_required
-def admin_dashboard(payload):
-    return render_template("admin/admin_portal.html")
 
 
 from flask import request, render_template, redirect, url_for, flash
@@ -62,21 +55,35 @@ def delete_from_s3(s3_key):
         print(f"Failed to delete orphaned S3 object {s3_key}: {e}")
 
 
+@admin_bp.route("/", methods=["GET"])
+@admin_required
+def admin_dashboard(payload):
+    return render_template("admin/admin_portal.html")
+
+
 @admin_bp.route("/create-products", methods=["POST", "GET"])
-def create_products():
+@admin_required
+def create_products(payload):
     if request.method == "GET":
         categories = Category.query.order_by(Category.name.asc()).all()
-        return render_template("products/create.html", categories=categories)
+        return redirect(url_for("admin.admin_dashboard", categories=categories))
 
     product_name = request.form.get("product-name")
     price = request.form.get("price")
     stock = request.form.get("stock", 0)
     image_file = request.form.get("image")
-    category_id = request.form.get("category_id")
+    category_name = request.form.get("category-name")
 
-    if not product_name or not price or not category_id:
+    category = Category.query.filter_by(name=category_name).first()
+
+    if not category:
+        category = Category(name=category_name)
+        db.session.add(category)
+        db.session.flush()
+
+    if not product_name or not price or not category_name:
         flash("Please fill in all required fields.", "danger")
-        return redirect(url_for("admin.create.html"))
+        return redirect(url_for("admin.admin_dashboard"))
 
     if (
         image_file
@@ -86,7 +93,7 @@ def create_products():
         flash(
             "Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger"
         )
-        return redirect(url_for("admin.create.html"))
+        return redirect(url_for("admin.admin_dashboard"))
 
     uploaded_s3_key = None
     image_url = "default.png"
@@ -100,16 +107,16 @@ def create_products():
             price=price,
             stock=int(stock),
             image_filename=image_url,
-            category_id=int(category_id),
+            category_name=category.id,
         )
         db.session.add(new_product)
         db.session.commit()
 
         flash("Product created successfully!", "success")
-        return redirect(url_for("admin.create_products"))
+        return redirect(url_for("admin.admin_dashboard"))
     except (BotoCoreError, ClientError) as s3_err:
         flash(f"Image upload failed: {str(s3_err)}", "danger")
-        return redirect(url_for("admin.create_products"))
+        return redirect(url_for("admin.admin_dashboard"))
 
     except (SQLAlchemyError, ValueError) as db_err:
         db.session.rollback()
@@ -117,4 +124,4 @@ def create_products():
             delete_from_s3(uploaded_s3_key)
 
         flash("Failed to save product. All changes were rolled back.", "danger")
-        return redirect(url_for("admin.create_products"))
+        return redirect(url_for("admin.admin_dashboard"))
