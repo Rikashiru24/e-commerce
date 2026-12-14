@@ -17,41 +17,38 @@ from app.models import User, TokenBlocklist
 from utils.decorators import create_access_token, token_required
 
 
+from flask import (
+    request,
+    render_template,
+    make_response,
+    redirect,
+    url_for,
+    flash,
+)
+from utils.decorators import create_access_token
+from app.auth import auth_bp
+from app.models import User
+
+
 @auth_bp.route("/login", methods=["POST"])
 def login():
-
-    email = request.form.get("email", "").strip()
-    password = request.form.get("password", "")
-
-    if not email or not password:
-        flash("Please enter your email and password.", "error")
-        return redirect(url_for("account.login_page"))
+    email = request.form.get("email")
+    password = request.form.get("password")
 
     user = User.query.filter_by(email=email).first()
-
     if not user or not user.check_password(password):
-        flash("Invalid email or password.", "error")
-        return redirect(url_for("account.login_page"))
+        flash("Invalid email or password.", "danger")
+        return render_template("auth/login.html"), 401
 
     token = create_access_token(user.id)
 
-    response = make_response(
-        redirect(url_for("shop.homepage"))
-    )
+    if user.is_admin:
+        response = make_response(redirect(url_for("admin_portal.html")))
+    else:
+        response = make_response(redirect(url_for("customer_portal.html")))
 
     response.set_cookie(
-        key="access_token",
-        value=token,
-        max_age=1800,
-        httponly=True,
-        secure=current_app.config.get("SESSION_COOKIE_SECURE", False),
-        samesite="Lax",
-        path="/"
-    )
-
-    flash(
-        f"Welcome back, {user.first_name}!",
-        "success"
+        "access_token", token, httponly=True, samesite="Lax", secure=False
     )
 
     return response
