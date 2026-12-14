@@ -10,14 +10,13 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/admin.css') }}">
 
-    <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
 </head>
 
 <body>
 
 <div class="admin-layout">
 
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" id="admin-sidebar">
 
         <div class="admin-brand">
             E-Commerce Market.
@@ -53,8 +52,29 @@
 
     </aside>
 
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
 
     <main class="admin-main">
+
+        <button
+            type="button"
+            class="sidebar-toggle"
+            id="sidebar-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="admin-sidebar"
+        >
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round">
+                <path d="M4 6h16"/>
+                <path d="M4 12h16"/>
+                <path d="M4 18h16"/>
+            </svg>
+        </button>
 
         <div class="admin-header">
             <div>
@@ -86,34 +106,299 @@
 
         <!-- DASHBOARD SECTION -->
 
-        {% if section == 'dashboard' %}
+      
+{% if section == 'dashboard' %}
 
-            <div class="admin-cards">
+<section class="dashboard-page">
 
-                <div class="admin-card">
-                    <p>Total Categories</p>
-                    <h2>{{ category_count }}</h2>
+    <!-- WELCOME BANNER -->
+    <div class="dashboard-welcome">
+
+        <div class="dashboard-welcome-content">
+            <span class="dashboard-eyebrow">STORE OVERVIEW</span>
+
+            <h2>Welcome to your Admin Dashboard.</h2>
+
+            <p>
+                Manage your products, organize categories,
+                and monitor your store inventory in one place.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+    <div class="dashboard-stat-grid">
+
+        <div class="dashboard-stat-card">
+
+            <div class="dashboard-stat-top">
+                <div class="dashboard-stat-icon green">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 7h16M4 12h16M4 17h16"/>
+                        <path d="M2 4h20v16H2z"/>
+                    </svg>
                 </div>
 
-                <div class="admin-card">
-                    <p>Total Products</p>
-                    <h2>{{ product_count }}</h2>
+                <span class="dashboard-stat-label">CATEGORIES</span>
+            </div>
+
+            <h3>{{ category_count }}</h3>
+
+            <p>Available product categories</p>
+
+        </div>
+
+
+        <div class="dashboard-stat-card">
+
+            <div class="dashboard-stat-top">
+                <div class="dashboard-stat-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="m3 7 9-4 9 4-9 4-9-4Z"/>
+                        <path d="M3 7v10l9 4 9-4V7"/>
+                        <path d="M12 11v10"/>
+                    </svg>
                 </div>
 
-                <div class="admin-card">
-                    <p>Out of Stock</p>
-                    <h2>{{ out_of_stock }}</h2>
+                <span class="dashboard-stat-label">PRODUCTS</span>
+            </div>
+
+            <h3>{{ product_count }}</h3>
+
+            <p>Total products in your store</p>
+
+        </div>
+
+
+        <div class="dashboard-stat-card">
+
+            <div class="dashboard-stat-top">
+                <div class="dashboard-stat-icon mint">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="m5 12 4 4L19 6"/>
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                </div>
+
+                <span class="dashboard-stat-label">IN STOCK</span>
+            </div>
+
+            <h3>{{ product_count - out_of_stock }}</h3>
+
+            <p>Products currently available</p>
+
+        </div>
+
+
+        <div class="dashboard-stat-card">
+
+            <div class="dashboard-stat-top">
+                <div class="dashboard-stat-icon orange">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                        <path d="m10.3 3.8-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.2l-8-14a2 2 0 0 0-3.4 0Z"/>
+                    </svg>
+                </div>
+
+                <span class="dashboard-stat-label">OUT OF STOCK</span>
+            </div>
+
+            <h3>{{ out_of_stock }}</h3>
+
+            <p>Products needing replenishment</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- LOWER DASHBOARD CONTENT -->
+    <div class="dashboard-content-grid">
+
+
+        <!-- QUICK ACTIONS -->
+        <div class="dashboard-panel">
+
+            <div class="dashboard-panel-heading">
+                <div>
+                    <span class="dashboard-section-label">SHORTCUTS</span>
+                    <h2>Quick Actions</h2>
+                    <p>Access your store management tools.</p>
+                </div>
+            </div>
+
+
+            <div class="dashboard-quick-actions">
+
+                <a href="{{ url_for('admin.admin_dashboard', section='categories') }}"
+                   class="dashboard-action-card">
+
+                    <div class="dashboard-action-icon">
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8">
+                            <path d="M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM14 14h6v6h-6z"/>
+                        </svg>
+                    </div>
+
+                    <div class="dashboard-action-info">
+                        <h3>Manage Categories</h3>
+                        <p>Create and organize product categories.</p>
+                    </div>
+
+                    <span class="dashboard-action-arrow">→</span>
+
+                </a>
+
+
+                <a href="{{ url_for('admin.admin_dashboard', section='products') }}"
+                   class="dashboard-action-card">
+
+                    <div class="dashboard-action-icon">
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8">
+                            <path d="m3 7 9-4 9 4-9 4-9-4Z"/>
+                            <path d="M3 7v10l9 4 9-4V7"/>
+                            <path d="M12 11v10"/>
+                        </svg>
+                    </div>
+
+                    <div class="dashboard-action-info">
+                        <h3>Manage Products</h3>
+                        <p>Add products, update prices, and manage stock.</p>
+                    </div>
+
+                    <span class="dashboard-action-arrow">→</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- INVENTORY OVERVIEW -->
+        <div class="dashboard-panel inventory-panel">
+
+            <div class="dashboard-panel-heading">
+                <div>
+                    <span class="dashboard-section-label">INVENTORY</span>
+                    <h2>Stock Overview</h2>
+                    <p>Current product availability.</p>
+                </div>
+            </div>
+
+
+            <div class="inventory-summary">
+
+                <div class="inventory-summary-row">
+                    <span>In Stock</span>
+                    <strong>{{ product_count - out_of_stock }}</strong>
+                </div>
+
+                <div class="inventory-progress">
+                    <div class="inventory-progress-fill available"
+                         style="width: {{ ((product_count - out_of_stock) / product_count * 100) if product_count else 0 }}%;">
+                    </div>
+                </div>
+
+
+                <div class="inventory-summary-row">
+                    <span>Out of Stock</span>
+                    <strong>{{ out_of_stock }}</strong>
+                </div>
+
+                <div class="inventory-progress">
+                    <div class="inventory-progress-fill unavailable"
+                         style="width: {{ (out_of_stock / product_count * 100) if product_count else 0 }}%;">
+                    </div>
                 </div>
 
             </div>
 
-            <div class="admin-panel">
-                <h2>Welcome to your Admin Dashboard</h2>
+
+            <a href="{{ url_for('admin.admin_dashboard', section='products') }}"
+               class="inventory-link">
+                View Inventory <span>→</span>
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- GETTING STARTED -->
+    <div class="dashboard-getting-started">
+
+        <div class="getting-started-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8">
+                <path d="M12 3v18M3 12h18"/>
+                <circle cx="12" cy="12" r="10"/>
+            </svg>
+        </div>
+
+        <div class="getting-started-content">
+
+            <h3>Store Management Guide</h3>
+
+            {% if category_count == 0 %}
+
                 <p>
-                    Use the sidebar to manage your categories
-                    and products.
+                    Start by creating your first product category.
+                    Categories help organize your store.
                 </p>
-            </div>
+
+                <a href="{{ url_for('admin.admin_dashboard', section='categories') }}">
+                    Create a Category →
+                </a>
+
+            {% elif product_count == 0 %}
+
+                <p>
+                    Your categories are ready.
+                    Add your first product to start building your catalog.
+                </p>
+
+                <a href="{{ url_for('admin.admin_dashboard', section='products') }}">
+                    Add Your First Product →
+                </a>
+
+            {% elif out_of_stock > 0 %}
+
+                <p>
+                    Some products are currently out of stock.
+                    Review your inventory and update stock quantities.
+                </p>
+
+                <a href="{{ url_for('admin.admin_dashboard', section='products') }}">
+                    Review Inventory →
+                </a>
+
+            {% else %}
+
+                <p>
+                    Your product catalog has available inventory.
+                    Continue managing your store and keeping information updated.
+                </p>
+
+                <a href="{{ url_for('admin.admin_dashboard', section='products') }}">
+                    Manage Products →
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
 
 
         <!-- CATEGORY SECTION -->
@@ -1128,6 +1413,8 @@
     </main>
 
 </div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
 
 </body>
 </html>
