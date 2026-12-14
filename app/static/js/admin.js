@@ -635,3 +635,69 @@ document.addEventListener("DOMContentLoaded", () => {
     filterProducts();
 
 });
+
+
+// MOBILE SIDEBAR FUNCTIONALITY
+
+const sidebarToggle = document.getElementById("sidebar-toggle");
+const adminSidebar = document.getElementById("admin-sidebar");
+const sidebarOverlay = document.getElementById("sidebar-overlay");
+
+if (sidebarToggle && adminSidebar && sidebarOverlay) {
+
+    function openSidebar() {
+        adminSidebar.classList.add("is-open");
+        sidebarOverlay.classList.add("is-visible");
+
+        sidebarToggle.setAttribute("aria-expanded", "true");
+        sidebarToggle.setAttribute("aria-label", "Close navigation menu");
+
+        document.body.classList.add("sidebar-open");
+    }
+
+    function closeSidebar() {
+        adminSidebar.classList.remove("is-open");
+        sidebarOverlay.classList.remove("is-visible");
+
+        sidebarToggle.setAttribute("aria-expanded", "false");
+        sidebarToggle.setAttribute("aria-label", "Open navigation menu");
+
+        document.body.classList.remove("sidebar-open");
+    }
+
+    sidebarToggle.addEventListener("click", () => {
+
+        const isOpen = adminSidebar.classList.contains("is-open");
+
+        if (isOpen) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+
+    });
+
+    sidebarOverlay.addEventListener("click", closeSidebar);
+
+    adminSidebar.querySelectorAll(".admin-nav a").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+    });
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+            closeSidebar();
+        }
+
+    });
+
+    window.addEventListener("resize", () => {
+
+        if (window.innerWidth > 768) {
+            closeSidebar();
+        }
+
+    });
+
+}
+
