@@ -1,5 +1,4 @@
 from flask import (
-    jsonify,
     request,
     render_template,
     make_response,
