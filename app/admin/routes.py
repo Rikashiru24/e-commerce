@@ -58,7 +58,7 @@ def delete_from_s3(s3_key):
 @admin_bp.route("/", methods=["GET"])
 @admin_required
 def admin_dashboard(payload):
-    return render_template("admin/dashboard.html")
+    return render_template("admin/admin_dashboard.html")
 
 
 @admin_bp.route("/create-products", methods=["POST", "GET"])
