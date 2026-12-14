@@ -10,6 +10,20 @@ class Gender(str, Enum):
     FEMALE = "Female"
 
 
+class OrderStatus(str, Enum):
+    PENDING = "Pending"
+    CONFIRMED = "Confirmed"
+    SHIPPED = "Shipped"
+    DELIVERED = "Delivered"
+    CANCELLED = "Cancelled"
+
+
+class PaymentStatus(str, Enum):
+    PENDING_COLLECTION = "Pending collection"
+    COLLECTED = "Collected"
+    CANCELLED = "Cancelled"
+
+
 class User(db.Model):
     __tablename__ = "users"
 
@@ -96,8 +110,24 @@ class Order(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     shipping_address = db.Column(db.Text, nullable=False)
     total_amount = db.Column(db.Numeric(10, 2), nullable=False)
-    order_status = db.Column(db.String(30), default="Pending", nullable=False)
-    payment_status = db.Column(db.String(30), default="Unpaid", nullable=False)
+    order_status = db.Column(
+        db.Enum(
+            OrderStatus,
+            values_callable=lambda obj: [e.value for e in obj],
+            name="order_status_enum",
+        ),
+        default=OrderStatus.PENDING,
+        nullable=False,
+    )
+    payment_status = db.Column(
+        db.Enum(
+            PaymentStatus,
+            values_callable=lambda obj: [e.value for e in obj],
+            name="payment_status_enum",
+        ),
+        default=PaymentStatus.PENDING_COLLECTION,
+        nullable=False,
+    )
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     items = db.relationship(
@@ -114,7 +144,7 @@ class OrderItem(db.Model):
     quantity = db.Column(db.Integer, nullable=False)
     price_at_purchase = db.Column(db.Numeric(10, 2), nullable=False)
     product = db.relationship("Product")
-    
+
 
 class TokenBlocklist(db.Model):
     __tablename__ = "token_blocklist"
@@ -123,5 +153,5 @@ class TokenBlocklist(db.Model):
     revoked_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(timezone.utc),
     )
