@@ -1,3 +1,11 @@
+from flask import (
+    request,
+    render_template,
+    redirect,
+    url_for,
+    flash
+)
+
 from flask import render_template
 from app.admin import admin_bp
 from utils.decorators import admin_required
@@ -55,10 +63,48 @@ def delete_from_s3(s3_key):
         print(f"Failed to delete orphaned S3 object {s3_key}: {e}")
 
 
+
 @admin_bp.route("/", methods=["GET"])
 @admin_required
 def admin_dashboard(payload):
-    return render_template("admin/admin_portal.html")
+
+    section = request.args.get("section", "dashboard")
+
+    allowed_sections = [
+        "dashboard",
+        "categories",
+        "products"
+    ]
+
+    if section not in allowed_sections:
+        section = "dashboard"
+
+    categories = Category.query.order_by(
+        Category.name.asc()
+    ).all()
+
+    products = Product.query.order_by(
+        Product.id.desc()
+    ).all()
+
+    category_count = Category.query.count()
+
+    product_count = Product.query.count()
+
+    out_of_stock = Product.query.filter(
+        Product.stock <= 0
+    ).count()
+
+    return render_template(
+        "admin/admin_portal.html",
+        section=section,
+        categories=categories,
+        products=products,
+        category_count=category_count,
+        product_count=product_count,
+        out_of_stock=out_of_stock
+    )
+
 
 
 @admin_bp.route("/create-products", methods=["POST", "GET"])
