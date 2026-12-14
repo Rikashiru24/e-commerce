@@ -1,7 +1,7 @@
 
 from flask import render_template
 from app.admin import admin_bp
-<<<<<<< HEAD
+
 from utils.decorators import admin_required
 
 
@@ -12,7 +12,7 @@ def admin_dashboard(payload):
     return render_template(
         "admin/admin_portal.html"
     )
-=======
+
 from flask import request, render_template, redirect, url_for, flash
 from app.models import Category, Product
 import uuid
@@ -121,4 +121,3 @@ def create_products():
 
         flash("Failed to save product. All changes were rolled back.", "danger")
         return redirect(url_for("admin.create_products"))
->>>>>>> 9bf8213827961fa27fdc7eeaf086973762f42305

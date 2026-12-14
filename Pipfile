@@ -13,11 +13,11 @@ pillow = "*"
 pymysql = "*"
 python-dotenv = "*"
 pyjwt = "*"
-<<<<<<< HEAD
+
 flask-wtf = "*"
-=======
+
 boto3 = "*"
->>>>>>> 9bf8213827961fa27fdc7eeaf086973762f42305
+
 
 [dev-packages]
 
