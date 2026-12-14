@@ -61,12 +61,18 @@ def admin_dashboard(payload):
     return render_template("admin/admin_portal.html")
 
 
+@admin_bp.route("/create-product-page", methods=["GET"])
+@admin_required
+def create_product_page(payload):
+    return render_template("admin/create_products.html")
+
+
 @admin_bp.route("/create-products", methods=["POST", "GET"])
 @admin_required
 def create_products(payload):
     if request.method == "GET":
         categories = Category.query.order_by(Category.name.asc()).all()
-        return redirect(url_for("admin.admin_dashboard", categories=categories))
+        return redirect(url_for("admin.create_product_page", categories=categories))
 
     product_name = request.form.get("product-name")
     price = request.form.get("price")
@@ -83,7 +89,7 @@ def create_products(payload):
 
     if not product_name or not price or not category_name:
         flash("Please fill in all required fields.", "danger")
-        return redirect(url_for("admin.admin_dashboard"))
+        return redirect(url_for("admin.create_product_page"))
 
     if (
         image_file
@@ -93,7 +99,7 @@ def create_products(payload):
         flash(
             "Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger"
         )
-        return redirect(url_for("admin.admin_dashboard"))
+        return redirect(url_for("admin.create_product_page"))
 
     uploaded_s3_key = None
     image_url = "default.png"
@@ -113,10 +119,10 @@ def create_products(payload):
         db.session.commit()
 
         flash("Product created successfully!", "success")
-        return redirect(url_for("admin.admin_dashboard"))
+        return redirect(url_for("admin.create_product_page"))
     except (BotoCoreError, ClientError) as s3_err:
         flash(f"Image upload failed: {str(s3_err)}", "danger")
-        return redirect(url_for("admin.admin_dashboard"))
+        return redirect(url_for("admin.create_product_page"))
 
     except (SQLAlchemyError, ValueError) as db_err:
         db.session.rollback()
@@ -125,4 +131,4 @@ def create_products(payload):
         flash(f"Error: {str(db_err)}", "error")
 
         flash("Failed to save product. All changes were rolled back.", "danger")
-        return redirect(url_for("admin.admin_dashboard"))
+        return redirect(url_for("admin.create_product_page"))
