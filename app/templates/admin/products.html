@@ -164,7 +164,7 @@
                                 <tr
                                     class="product-row"
                                     data-id="{{ product.id }}"
-                                    data-name="{{ product.name|lower }}"
+                                    data-name="{{ product.product_name|lower }}"
                                     data-price="{{ product.price }}"
                                     data-stock="{{ product.stock }}"
                                     data-category="{{ product.category_id or '' }}"
@@ -175,32 +175,32 @@
                                                 {% if product.image_filename.startswith('http') %}
                                                     <img
                                                         src="{{ product.image_filename }}"
-                                                        alt="{{ product.name }}"
+                                                        alt="{{ product.product_name }}"
                                                         class="product-thumbnail"
                                                         loading="lazy"
                                                     >
                                                 {% else %}
                                                     <img
                                                         src="{{ url_for('static', filename='images/' ~ product.image_filename) }}"
-                                                        alt="{{ product.name }}"
+                                                        alt="{{ product.product_name }}"
                                                         class="product-thumbnail"
                                                         loading="lazy"
                                                     >
                                                 {% endif %}
                                             {% else %}
                                                 <div class="product-thumbnail-placeholder" aria-hidden="true">
-                                                    {{ product.name[0]|upper }}
+                                                    {{ product.product_name[0]|upper }}
                                                 </div>
                                             {% endif %}
 
                                             <div>
-                                                <strong>{{ product.name }}</strong>
+                                                <strong>{{ product.product_name }}</strong>
                                                 <small>SKU #{{ product.id }}</small>
                                             </div>
                                         </div>
                                     </td>
 
-                                    <td>{{ product.category_name if product.categor else 'Uncategorized' }}</td>
+                                    <td>{{ product.category_name or 'Uncategorized' }}</td>
                                     <td class="product-price">₱{{ "%.2f"|format(product.price) }}</td>
                                     <td>{{ product.stock }}</td>
                                     <td>
@@ -216,20 +216,20 @@
                                                 type="button"
                                                 class="action-button edit-product"
                                                 data-id="{{ product.id }}"
-                                                data-name="{{ product.name }}"
+                                                data-name="{{ product.product_name }}"
                                                 data-price="{{ product.price }}"
                                                 data-stock="{{ product.stock }}"
                                                 data-category="{{ product.category_id or '' }}"
                                                 data-image="{{ product.image_filename or '' }}"
-                                                aria-label="Edit {{ product.name }}"
+                                                aria-label="Edit {{ product.product_name }}"
                                             >Edit</button>
 
                                             <button
                                                 type="button"
                                                 class="action-button delete-product"
                                                 data-id="{{ product.id }}"
-                                                data-name="{{ product.name }}"
-                                                aria-label="Delete {{ product.name }}"
+                                                data-name="{{ product.product_name }}"
+                                                aria-label="Delete {{ product.product_name }}"
                                             >Delete</button>
                                         </div>
                                     </td>
