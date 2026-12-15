@@ -28,7 +28,7 @@ def is_allowed_file(filename):
 
 
 def upload_to_s3(file):
-    bucket = os.getenv("AWS_S3_BUCKET")
+    bucket = os.getenv("AWS_BUCKET_NAME")
     region = os.getenv("AWS_REGION")
 
     ext = os.path.splitext(secure_filename(file.filename))[1].lower()
@@ -49,7 +49,7 @@ def delete_from_s3(s3_key):
     if not s3_key:
         return
     try:
-        s3.delete_object(Bucket=os.getenv("AWS_S3_BUCKET"), Key=s3_key)
+        s3.delete_object(Bucket=os.getenv("AWS_BUCKET_NAME"), Key=s3_key)
     except (BotoCoreError, ClientError) as e:
         # Log this in production so you can clean up orphaned files later
         print(f"Failed to delete orphaned S3 object {s3_key}: {e}")
@@ -58,38 +58,44 @@ def delete_from_s3(s3_key):
 @admin_bp.route("/", methods=["GET"])
 @admin_required
 def admin_dashboard(payload):
-    return render_template("admin/admin_portal.html")
+    return render_template("admin/dashboard.html")
 
 
-@admin_bp.route("/create-product-page", methods=["GET"])
+@admin_bp.route("/manage-product", methods=["GET"])
 @admin_required
-def create_product_page(payload):
-    return render_template("admin/create_products.html")
+def product_page(payload):
+    categories = Category.query.order_by(Category.name.asc()).all()
+    return render_template("admin/products.html", categories=categories)
 
 
-@admin_bp.route("/create-products", methods=["POST", "GET"])
+@admin_bp.route("/create-products", methods=["POST"])
 @admin_required
 def create_products(payload):
-    if request.method == "GET":
-        categories = Category.query.order_by(Category.name.asc()).all()
-        return redirect(url_for("admin.create_product_page", categories=categories))
-
     product_name = request.form.get("product-name")
     price = request.form.get("price")
     stock = request.form.get("stock", 0)
     image_file = request.files.get("image")
-    category_name = request.form.get("category-name")
+    selected_category = request.form.get("category-name")
+    new_category = request.form.get("new-category", "").strip()
 
-    category = Category.query.filter_by(name=category_name).first()
+    category = None
 
-    if not category:
-        category = Category(name=category_name)
-        db.session.add(category)
-        db.session.flush()
+    if selected_category == "new":
+        if not new_category:
+            flash("Please enter a new category name.", "danger")
+            return redirect(url_for("admin.product_page"))
 
-    if not product_name or not price or not category_name:
+        category = Category.query.filter_by(name=new_category).first()
+        if not category:
+            category = Category(name=new_category)
+            db.session.add(category)
+            db.session.flush()
+    else:
+        category = Category.query.get(int(selected_category))
+
+    if not product_name or not price or not selected_category:
         flash("Please fill in all required fields.", "danger")
-        return redirect(url_for("admin.create_product_page"))
+        return redirect(url_for("admin.product_page"))
 
     if (
         image_file
@@ -99,7 +105,7 @@ def create_products(payload):
         flash(
             "Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger"
         )
-        return redirect(url_for("admin.create_product_page"))
+        return redirect(url_for("admin.product_page"))
 
     uploaded_s3_key = None
     image_url = "default.png"
@@ -113,16 +119,16 @@ def create_products(payload):
             price=price,
             stock=int(stock),
             image_filename=image_url,
-            category_id=category.id,
+            category_id=category.id if category else int(selected_category),
         )
         db.session.add(new_product)
         db.session.commit()
 
         flash("Product created successfully!", "success")
-        return redirect(url_for("admin.create_product_page"))
+        return redirect(url_for("admin.product_page"))
     except (BotoCoreError, ClientError) as s3_err:
         flash(f"Image upload failed: {str(s3_err)}", "danger")
-        return redirect(url_for("admin.create_product_page"))
+        return redirect(url_for("admin.product_page"))
 
     except (SQLAlchemyError, ValueError) as db_err:
         db.session.rollback()
@@ -131,4 +137,4 @@ def create_products(payload):
         flash(f"Error: {str(db_err)}", "error")
 
         flash("Failed to save product. All changes were rolled back.", "danger")
-        return redirect(url_for("admin.create_product_page"))
+        return redirect(url_for("admin.product_page"))
