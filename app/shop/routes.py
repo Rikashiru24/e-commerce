@@ -5,6 +5,7 @@ from utils.decorators import token_required, verify_access_token
 from app.models import Product, Category
 from sqlalchemy import or_, func
 from app.extensions import db
+import math
 
 
 @shop_bp.route("/customer-profile", methods=["GET"])
@@ -30,7 +31,7 @@ def homepage():
 
     # Dynamically get highest product price for the slider ceiling (defaults to 5000)
     db_max_price = db.session.query(func.max(Product.price)).scalar()
-    slider_max = int(db_max_price) if db_max_price else 5000
+    slider_max = math.ceil(float(db_max_price) / 50) * 50 if db_max_price else 5000
     max_price = request.args.get("max_price", default=slider_max, type=int)
 
     # 2. Build query
