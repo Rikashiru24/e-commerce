@@ -78,16 +78,20 @@ def create_products(payload):
     price = request.form.get("price")
     stock = request.form.get("stock", 0)
     image_file = request.files.get("image")
-    category_name = request.form.get("category-name")
+    selected_category = request.form.get("category-name")
+    new_category = request.form.get("new-category", "").strip()
 
-    category = Category.query.filter_by(name=category_name).first()
+    category = None
+
+    if selected_category == "new":
+        category = Category.query.filter_by(name=new_category).first()
 
     if not category:
-        category = Category(name=category_name)
+        category = Category(name=new_category)
         db.session.add(category)
         db.session.flush()
 
-    if not product_name or not price or not category_name:
+    if not product_name or not price or not selected_category:
         flash("Please fill in all required fields.", "danger")
         return redirect(url_for("admin.product_page"))
 
@@ -113,7 +117,7 @@ def create_products(payload):
             price=price,
             stock=int(stock),
             image_filename=image_url,
-            category_id=category.id,
+            category_id=category.id if category else int(selected_category),
         )
         db.session.add(new_product)
         db.session.commit()
