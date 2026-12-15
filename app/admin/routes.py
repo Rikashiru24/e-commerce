@@ -28,7 +28,7 @@ def is_allowed_file(filename):
 
 
 def upload_to_s3(file):
-    bucket = os.getenv("AWS_S3_BUCKET")
+    bucket = os.getenv("AWS_BUCKET_NAME")
     region = os.getenv("AWS_REGION")
 
     ext = os.path.splitext(secure_filename(file.filename))[1].lower()
@@ -49,7 +49,7 @@ def delete_from_s3(s3_key):
     if not s3_key:
         return
     try:
-        s3.delete_object(Bucket=os.getenv("AWS_S3_BUCKET"), Key=s3_key)
+        s3.delete_object(Bucket=os.getenv("AWS_BUCKET_NAME"), Key=s3_key)
     except (BotoCoreError, ClientError) as e:
         # Log this in production so you can clean up orphaned files later
         print(f"Failed to delete orphaned S3 object {s3_key}: {e}")
