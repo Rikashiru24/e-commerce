@@ -1,55 +1,3 @@
-
-const products = [
-    {
-        id: 1,
-        name: "Classic T-Shirt",
-        category: "Fashion",
-        price: 399,
-        stock: 15,
-        deal: true
-    },
-    {
-        id: 2,
-        name: "Wireless Headphones",
-        category: "Electronics",
-        price: 1299,
-        stock: 10,
-        deal: false
-    },
-    {
-        id: 3,
-        name: "Everyday Bag",
-        category: "Accessories",
-        price: 599,
-        stock: 8,
-        deal: true
-    },
-    {
-        id: 4,
-        name: "Home Decor",
-        category: "Home",
-        price: 249,
-        stock: 12,
-        deal: false
-    },
-    {
-        id: 5,
-        name: "Daily Body Lotion",
-        category: "Beauty",
-        price: 349,
-        stock: 0,
-        deal: false
-    },
-    {
-        id: 6,
-        name: "Classic Watch",
-        category: "Accessories",
-        price: 899,
-        stock: 5,
-        deal: false
-    }
-];
-
 const productGrid = document.getElementById("product-grid");
 const productResults = document.getElementById("product-results");
 const searchInput = document.getElementById("search-input");
@@ -240,8 +188,6 @@ document.getElementById("clear-results")
     .addEventListener("click", resetFilters);
 
 priceValue.textContent = formatPrice(Number(priceRange.value));
-
-renderProducts(products);
 
 
 // ACCOUNT DROPDOWN
