@@ -158,6 +158,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // CATEGORY MANAGEMENT
+const categorySelect = document.getElementById("category-name");
+const newCategoryField = document.getElementById("new-category-field");
+const newCategoryInput = document.getElementById("new-category");
 
     const addCategoryModal = document.getElementById("add-category-modal");
     const editCategoryModal = document.getElementById("edit-category-modal");
@@ -181,6 +184,26 @@ document.addEventListener("DOMContentLoaded", () => {
             window.setTimeout(() => addCategoryInput?.focus(), 50);
         });
     }
+
+    if (categorySelect && newCategoryField && newCategoryInput) {
+
+    function toggleNewCategory() {
+
+        const isNew = categorySelect.value === "new";
+
+        newCategoryField.hidden = !isNew;
+        newCategoryInput.disabled = !isNew;
+        newCategoryInput.required = isNew;
+
+        if (!isNew) {
+            newCategoryInput.value = "";
+        }
+    }
+
+    categorySelect.addEventListener("change", toggleNewCategory);
+
+    toggleNewCategory();
+}
 
     document.querySelectorAll(".edit-category").forEach(button => {
         button.addEventListener("click", () => {
