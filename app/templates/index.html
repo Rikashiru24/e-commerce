@@ -57,7 +57,82 @@
             <p class="product-results" id="product-results" aria-live="polite"></p>
 
             <!-- PRODUCT CARDS -->
-            <div class="product-grid" id="product-grid"></div>
+                <div class="product-grid" id="product-grid">
+
+                    {% for product in products %}
+
+                        <article class="product-card">
+
+                            <div class="product-image">
+
+                                {% if product.image_filename and product.image_filename.startswith('http') %}
+
+                                    <img
+                                        src="{{ product.image_filename }}"
+                                        alt="{{ product.name }}"
+                                        loading="lazy"
+                                    >
+
+                                {% elif product.image_filename and product.image_filename != 'default.png' %}
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/' ~ product.image_filename) }}"
+                                        alt="{{ product.name }}"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <div class="product-image-placeholder">
+                                        {{ product.name[0]|upper }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="product-info">
+
+                                <span class="product-category">
+                                    {{ product.category.name }}
+                                </span>
+
+                                <h3 class="product-name">
+                                    {{ product.name }}
+                                </h3>
+
+                                <p class="product-price">
+                                    ₱{{ "{:,.2f}".format(product.price) }}
+                                </p>
+
+                                {% if product.stock > 0 %}
+
+                                    <p class="stock-status">
+                                        In Stock
+                                    </p>
+
+                                {% else %}
+
+                                    <p class="stock-status unavailable">
+                                        Out of Stock
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% else %}
+
+                        <div class="empty-state">
+                            <h3>No products found</h3>
+                            <p>There are currently no products available.</p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
 
             <!-- EMPTY STATE -->
             <div class="empty-state" id="empty-state" hidden>

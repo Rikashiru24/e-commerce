@@ -165,10 +165,97 @@
                                         </div>
                                         {% endif %}
 
+<<<<<<< HEAD
                                         <div>
                                             <strong>{{ product.product_name }}</strong>
                                             <small>SKU #{{ product.id }}</small>
                                         </div>
+=======
+                        <div id="product-search-empty" class="search-empty" hidden>
+                            No matching products found.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <dialog class="admin-modal product-modal" id="add-product-modal">
+                <div class="modal-header">
+                    <div>
+                        <span class="admin-eyebrow">PRODUCT MANAGEMENT</span>
+                        <h2>Add New Product</h2>
+                    </div>
+
+                <button type="button" class="modal-close" data-close-modal aria-label="Close">
+                    &times;
+                </button>
+            </div>
+
+                <p class="modal-description">Enter the product details and upload an image for your catalog.</p>
+
+                <form action="{{ url_for('admin.create_products') }}" method="POST" enctype="multipart/form-data"
+                    id="add-product-form">
+                    <div class="product-modal-grid">
+                        <div class="product-fields">
+                            <div class="modal-form-group">
+                                <label for="product-name">Product Name</label>
+                                <input type="text" id="product-name" name="product-name"
+                                    placeholder="Enter product name" required>
+                            </div>
+
+                            <div class="product-input-row">
+                                <div class="modal-form-group">
+                                    <label for="product-price">Price (PHP)</label>
+                                    <input type="number" id="product-price" name="price" min="0" step="0.01"
+                                        placeholder="0.00" required>
+                                </div>
+
+                                <div class="modal-form-group">
+                                    <label for="product-stock">Stock</label>
+                                    <input type="number" id="product-stock" name="stock" min="0" value="0" required>
+                                </div>
+                            </div>
+
+
+                            <div class="modal-form-group">
+
+                                <label for="category-name">Product Category</label>
+
+                                <select name="category-name" id="category-name" required>
+                                    <option value="">Select a category</option>
+
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}">
+                                        {{ category.name }}
+                                    </option>
+                                    {% endfor %}
+
+                                    <option value="new">+ Create New Category</option>
+                                </select>
+
+                            </div>
+
+                            <div class="modal-form-group new-category-field" id="new-category-field" hidden>
+                                <label for="new-category">New Category Name</label>
+
+                                <input type="text" id="new-category" name="new-category"
+                                    placeholder="Enter category name" maxlength="80" disabled>
+
+                                <small>
+                                    Your new category will be saved when you create the product.
+                                </small>
+                            </div>
+
+
+                            <div class="product-image-upload">
+                                <label>Product Image</label>
+                                <label for="product-image" class="image-dropzone" id="product-image-dropzone">
+                                    <img id="product-image-preview" alt="Product image preview" hidden>
+                                    <div id="product-image-placeholder">
+                                        <div class="upload-icon" aria-hidden="true">↑</div>
+                                        <strong>Upload Product Image</strong>
+                                        <span>Click to browse or drag an image here</span>
+                                        <small>PNG, JPG, JPEG, WEBP</small>
+>>>>>>> 512199aec7d26a077f8bbd99a3eeaa358deaef80
                                     </div>
                                 </td>
 
