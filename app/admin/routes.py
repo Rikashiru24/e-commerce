@@ -10,8 +10,17 @@ import boto3
 from botocore.exceptions import BotoCoreError, ClientError
 from werkzeug.utils import secure_filename
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import func
 from app import db
 import os
+from app.models import (
+    Product,
+    Category,
+    Order,
+    OrderItem,
+    OrderStatus,
+    PaymentStatus,
+)
 
 s3 = boto3.client(
     "s3",
@@ -58,7 +67,84 @@ def delete_from_s3(s3_key):
 @admin_bp.route("/", methods=["GET"])
 @admin_required
 def admin_dashboard(payload):
-    return render_template("admin/dashboard.html")
+    # 1. Payments Summary (SUM of total_amount grouped by payment_status)
+    payment_rows = db.session.execute(
+        db.select(
+            Order.payment_status,
+            func.coalesce(func.sum(Order.total_amount), 0).label("total"),
+        ).group_by(Order.payment_status)
+    ).all()
+
+    payment_totals = {row.payment_status: row.total for row in payment_rows}
+    collected_payments = payment_totals.get(PaymentStatus.COLLECTED, 0)
+    pending_payments = payment_totals.get(PaymentStatus.PENDING_COLLECTION, 0)
+
+    # 2. Orders Summary (COUNT grouped by order_status in 1 single query)
+    order_rows = db.session.execute(
+        db.select(
+            Order.order_status,
+            func.count(Order.id).label("count"),
+        ).group_by(Order.order_status)
+    ).all()
+
+    order_counts = {row.order_status: row.count for row in order_rows}
+    total_pending_orders = order_counts.get(OrderStatus.PENDING, 0)
+    total_confirmed_orders = order_counts.get(OrderStatus.CONFIRMED, 0)
+    total_shipped_orders = order_counts.get(OrderStatus.SHIPPED, 0)
+    total_delivered_orders = order_counts.get(OrderStatus.DELIVERED, 0)
+    total_cancelled_orders = order_counts.get(OrderStatus.CANCELLED, 0)
+
+    # 3. Total Products Count
+    total_products = db.session.execute(db.select(func.count(Product.id))).scalar() or 0
+
+    # 4. Low Stock Products (e.g., stock <= 5, joined with Category name)
+    low_stocks = db.session.execute(
+        db.select(
+            Product.id,
+            Product.name.label("product_name"),
+            Product.stock,
+            Product.price,
+            Category.name.label("category_name"),
+        )
+        .join(Category, Product.category_id == Category.id)
+        .where(Product.stock <= 5)
+        .order_by(Product.stock.asc())
+    ).all()
+
+    # 5. Best-Selling Products (excluding Cancelled orders)
+    best_selling = db.session.execute(
+        db.select(
+            Product.id,
+            Product.name.label("product_name"),
+            Product.price,
+            func.sum(OrderItem.quantity).label("total_sold"),
+            func.sum(OrderItem.quantity * OrderItem.price_at_purchase).label(
+                "total_revenue"
+            ),
+        )
+        .join(OrderItem, OrderItem.product_id == Product.id)
+        .join(Order, OrderItem.order_id == Order.id)
+        .where(Order.order_status != OrderStatus.CANCELLED)
+        .group_by(Product.id, Product.name, Product.price)
+        .order_by(func.sum(OrderItem.quantity).desc())
+        .limit(5)
+    ).all()
+
+    context = {
+        "collected_payments": collected_payments,
+        "pending_payments": pending_payments,
+        "orders": {
+            "total_pending_orders": total_pending_orders,
+            "total_confirmed_orders": total_confirmed_orders,
+            "total_shipped_orders": total_shipped_orders,
+            "total_delivered_orders": total_delivered_orders,
+            "total_cancelled_orders": total_cancelled_orders,
+        },
+        "total_products": total_products,
+        "low_stocks": low_stocks,
+        "best_selling": best_selling,
+    }
+    return render_template("admin/dashboard.html", **context)
 
 
 @admin_bp.route("/manage-product", methods=["GET"])
