@@ -7,6 +7,19 @@ from sqlalchemy import or_, func
 from app.extensions import db
 
 
+@shop_bp.route("/customer-profile", methods=["GET"])
+@token_required
+def customer_profile(payload):
+
+    user = User.query.filter_by(id=int(payload["sub"])).first()
+
+    if not user:
+        flash("Customer account not found.", "error")
+        return redirect(url_for("account.login_page"))
+
+    return render_template("customer/customer_profile.html", user=user)
+
+
 @shop_bp.route("/", methods=["GET"])
 def homepage():
     # 1. Read filter/search/sort parameters from request.args
@@ -71,14 +84,4 @@ def homepage():
     )
 
 
-@shop_bp.route("/customer-profile", methods=["GET"])
-@token_required
-def customer_profile(payload):
-
-    user = User.query.filter_by(id=int(payload["sub"])).first()
-
-    if not user:
-        flash("Customer account not found.", "error")
-        return redirect(url_for("account.login_page"))
-
-    return render_template("customer/customer_profile.html", user=user)
+# Filters route
