@@ -50,7 +50,7 @@ def upload_to_s3(file):
         ExtraArgs={"ContentType": file.content_type},
     )
 
-    image_url = f"https://{bucket}.s3.{region}about:sanitized{s3_key}"
+    image_url = f"https://{bucket}.s3.{region}.amazonaws.com/{s3_key}"
     return image_url, s3_key
 
 
@@ -150,8 +150,33 @@ def admin_dashboard(payload):
 @admin_bp.route("/manage-product", methods=["GET"])
 @admin_required
 def product_page(payload):
-    categories = Category.query.order_by(Category.name.asc()).all()
-    return render_template("admin/products.html", categories=categories)
+    # 1. Fetch categories for the dropdown
+    categories = (
+        db.session.execute(db.select(Category).order_by(Category.name.asc()))
+        .scalars()
+        .all()
+    )
+
+    # 2. Fetch products joined with category name
+    products = db.session.execute(
+        db.select(
+            Product.id,
+            Product.name.label("product_name"),
+            Product.price,
+            Product.stock,
+            Product.image_filename,
+            Product.category_id,
+            Category.name.label("category_name"),
+        )
+        .join(Category, Product.category_id == Category.id)
+        .order_by(Product.id.desc())
+    ).all()
+
+    return render_template(
+        "admin/products.html",
+        categories=categories,
+        products=products,
+    )
 
 
 @admin_bp.route("/create-products", methods=["POST"])
