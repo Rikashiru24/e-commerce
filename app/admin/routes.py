@@ -81,12 +81,17 @@ def create_products(payload):
     category = None
 
     if selected_category == "new":
-        category = Category.query.filter_by(name=new_category).first()
+        if not new_category:
+            flash("Please enter a new category name.", "danger")
+            return redirect(url_for("admin.product_page"))
 
-    if not category:
-        category = Category(name=new_category)
-        db.session.add(category)
-        db.session.flush()
+        category = Category.query.filter_by(name=new_category).first()
+        if not category:
+            category = Category(name=new_category)
+            db.session.add(category)
+            db.session.flush()
+    else:
+        category = Category.query.get(int(selected_category))
 
     if not product_name or not price or not selected_category:
         flash("Please fill in all required fields.", "danger")
