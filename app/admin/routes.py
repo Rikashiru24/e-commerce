@@ -64,16 +64,13 @@ def admin_dashboard(payload):
 @admin_bp.route("/manage-product", methods=["GET"])
 @admin_required
 def product_page(payload):
-    return render_template("admin/products.html")
+    categories = Category.query.order_by(Category.name.asc()).all()
+    return render_template("admin/products.html", categories=categories)
 
 
-@admin_bp.route("/create-products", methods=["POST", "GET"])
+@admin_bp.route("/create-products", methods=["POST"])
 @admin_required
 def create_products(payload):
-    if request.method == "GET":
-        categories = Category.query.order_by(Category.name.asc()).all()
-        return redirect(url_for("admin.product_page", categories=categories))
-
     product_name = request.form.get("product-name")
     price = request.form.get("price")
     stock = request.form.get("stock", 0)
