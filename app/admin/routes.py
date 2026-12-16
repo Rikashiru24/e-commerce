@@ -252,14 +252,8 @@ def create_products(payload):
         flash("Please fill in all required fields.", "danger")
         return redirect(url_for("admin.product_page"))
 
-    if (
-        image_file
-        and image_file.filename != ""
-        and not is_allowed_file(image_file.filename)
-    ):
-        flash(
-            "Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger"
-        )
+    if (image_file and image_file.filename != "" and not is_allowed_file(image_file.filename)):
+        flash("Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger")
         return redirect(url_for("admin.product_page"))
 
     uploaded_s3_key = None
@@ -293,6 +287,56 @@ def create_products(payload):
 
         flash("Failed to save product. All changes were rolled back.", "danger")
         return redirect(url_for("admin.product_page"))
+
+
+@admin_bp.route("/products/update/<int:product_id>", methods=["POST"])
+@admin_required
+def update_product(payload, product_id):
+    product_name = request.form.get("product-name") or None
+    price = request.form.get("price") or None
+    stock = request.form.get("stock") or None
+    category_id = request.form.get("category_id") or None
+    image_file = request.files.get("image") or None
+
+
+    product = Product.query.filter_by(id=product_id).first()
+
+    if not product:
+        flash("Product doesn't exist in the database", "message")
+   
+    uploaded_s3_key = None
+    image_url = product.image_filename
+    
+    try:
+        if image_file and image_file.filename !="":
+            image_url, uploaded_s3_key = upload_to_s3(image_file)
+            old_s3_key = product.image_filename.split(".amazonaws.com/")[1]
+            print(f"deleted old s3 key: {old_s3_key}")
+            delete_from_s3(s3_key=old_s3_key)
+        else:
+            pass
+
+        product.name = product_name if product_name else product.name
+        product.price = price if price else product.price
+        product.stock = stock if stock else product.stock
+        product.image_filename = image_url if image_url else product.image_filename
+        product.category_id = category_id if category_id else product.category_id
+
+        db.session.commit()
+
+        flash("Product updated successfully", "success")
+        return redirect(url_for("admin.product_page"))
+    
+    except (BotoCoreError, ClientError) as s3_err:
+        flash(f"Image upload failed: {str(s3_err)}", "danger")
+    except (SQLAlchemyError, ValueError) as db_err:
+        db.session.rollback()
+        if uploaded_s3_key:
+            delete_from_s3(uploaded_s3_key)
+        flash(f"Error: {str(db_err)}", "error")
+
+
+
     
 @admin_bp.route("/delete-product", methods=["POST"])
 @admin_required
