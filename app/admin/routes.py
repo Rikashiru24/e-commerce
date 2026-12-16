@@ -11,6 +11,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from werkzeug.utils import secure_filename
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import func
+from sqlalchemy.orm import selectinload
 from app import db
 import os
 from app.models import (
@@ -213,7 +214,86 @@ def product_page(payload):
 @admin_bp.route("/orders", methods=["GET"])
 @admin_required
 def orders_page(payload):
-    return render_template("admin/orders.html")
+
+    orders = db.session.execute(
+        db.select(Order)
+        .options(
+            selectinload(Order.user),
+            selectinload(Order.items).selectinload(OrderItem.product)
+        )
+        .order_by(Order.created_at.desc())
+    ).scalars().all()
+
+    return render_template(
+        "admin/orders.html",
+        orders=orders
+    )
+    
+
+@admin_bp.route("/orders/<int:order_id>/update-status", methods=["POST"])
+@admin_required
+def update_order_status(payload, order_id):
+
+    order = db.session.get(Order, order_id)
+
+    if not order:
+        flash("Order not found.", "danger")
+        return redirect(url_for("admin.orders_page"))
+
+    selected_status = request.form.get("order_status", "").strip()
+
+    try:
+        new_status = OrderStatus[selected_status]
+    except KeyError:
+        flash("Invalid order status.", "danger")
+        return redirect(url_for("admin.orders_page"))
+
+    allowed_transitions = {
+        OrderStatus.PENDING: {
+            OrderStatus.CONFIRMED,
+            OrderStatus.CANCELLED
+        },
+        OrderStatus.CONFIRMED: {
+            OrderStatus.SHIPPED,
+            OrderStatus.CANCELLED
+        },
+        OrderStatus.SHIPPED: {
+            OrderStatus.DELIVERED,
+            OrderStatus.CANCELLED
+        }
+    }
+
+    if order.order_status in {
+        OrderStatus.DELIVERED,
+        OrderStatus.CANCELLED
+    }:
+        flash("This order can no longer be updated.", "warning")
+        return redirect(url_for("admin.orders_page"))
+
+    if new_status not in allowed_transitions.get(order.order_status, set()):
+        flash("Invalid order status transition.", "warning")
+        return redirect(url_for("admin.orders_page"))
+
+    try:
+        order.order_status = new_status
+
+        if new_status == OrderStatus.DELIVERED:
+            order.payment_status = PaymentStatus.COLLECTED
+
+        elif new_status == OrderStatus.CANCELLED:
+            order.payment_status = PaymentStatus.CANCELLED
+
+        db.session.commit()
+
+        flash("Order status updated successfully!", "success")
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Failed to update order status. Please try again.", "danger")
+
+    return redirect(url_for("admin.orders_page"))
+
+     
 
 
 @admin_bp.route("/reports", methods=["GET"])

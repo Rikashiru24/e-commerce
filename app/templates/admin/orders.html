@@ -1,1 +1,196 @@
-<h1>This is where admin handle orders</h1>
+
+{% extends "layout.html" %}
+
+{% block title %}Orders | E-Commerce Market{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="admin-header">
+    <div>
+        <h1>Orders</h1>
+        <p>Manage and monitor customer orders and transactions.</p>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="admin-flash {{ category }}" role="status">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<section class="order-management">
+
+    <div class="product-toolbar">
+        <div class="product-intro">
+            <span class="admin-eyebrow">STORE MANAGEMENT</span>
+            <h2>Customer Orders</h2>
+            <p>View customer purchases, order details, and payment information.</p>
+        </div>
+    </div>
+
+    <div class="product-summary">
+        <div class="product-summary-card">
+            <span>Total Orders</span>
+            <strong>{{ orders|length }}</strong>
+        </div>
+    </div>
+
+    <div class="admin-panel product-table-panel">
+
+        <div class="product-table-heading">
+            <div>
+                <h2>All Orders</h2>
+                <p>Customer orders recorded in your store.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="admin-table orders-table">
+
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Order Date</th>
+                        <th>Products</th>
+                        <th>Total Amount</th>
+                        <th>Order Status</th>
+                        <th>Payment Status</th>
+                        <th>Actions</html>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for order in orders %}
+
+                    <tr>
+
+                        <td>
+                            <strong>#{{ order.id }}</strong>
+                        </td>
+
+                        <td>
+                            <div class="order-customer">
+                                <strong>
+                                    {{ order.user.first_name }}
+                                    {{ order.user.last_name }}
+                                </strong>
+                                <small>{{ order.user.email }}</small>
+                                <small>{{ order.user.phone or 'No phone number' }}</small>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ order.created_at.strftime('%b %d, %Y') if order.created_at else 'N/A' }}
+                            <small class="order-time">
+                                {{ order.created_at.strftime('%I:%M %p') if order.created_at else '' }}
+                            </small>
+                        </td>
+
+                        <td>
+                            <div class="order-products">
+                                {% for item in order.items %}
+                                    <div class="order-product-item">
+                                        <strong>
+                                            {{ item.product.name if item.product else 'Product unavailable' }}
+                                        </strong>
+                                        <small>
+                                            Qty: {{ item.quantity }}
+                                            × ₱{{ "{:,.2f}".format(item.price_at_purchase|float) }}
+                                        </small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </td>
+
+                        <td class="product-price">
+                            ₱{{ "{:,.2f}".format(order.total_amount|float) }}
+                        </td>
+
+                        <td>
+                            <span class="order-status-badge {{ order.order_status.value|lower|replace(' ', '-') }}">
+                                {{ order.order_status.value }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-status-badge {{ order.payment_status.value|lower|replace(' ', '-') }}">
+                                {{ order.payment_status.value }}
+                            </span>
+                        </td>
+
+                            <td>
+                                {% if order.order_status.name not in ['DELIVERED', 'CANCELLED'] %}
+
+                                    <form
+                                        action="{{ url_for('admin.update_order_status', order_id=order.id) }}"
+                                        method="POST"
+                                        class="order-status-form"
+                                    >
+
+                                        <select name="order_status" required>
+
+                                            {% if order.order_status.name == 'PENDING' %}
+                                                <option value="CONFIRMED">Confirmed</option>
+                                                <option value="CANCELLED">Cancelled</option>
+
+                                            {% elif order.order_status.name == 'CONFIRMED' %}
+                                                <option value="SHIPPED">Shipped</option>
+                                                <option value="CANCELLED">Cancelled</option>
+
+                                            {% elif order.order_status.name == 'SHIPPED' %}
+                                                <option value="DELIVERED">Delivered</option>
+                                                <option value="CANCELLED">Cancelled</option>
+
+                                            {% endif %}
+
+                                        </select>
+
+                                        <button type="submit" class="action-button">
+                                            Update
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <span class="text-muted">No further actions</span>
+
+                                {% endif %}
+                            </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="empty-table">
+                            <strong>No orders yet.</strong>
+                            <p>Customer orders will appear here once they are placed.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
