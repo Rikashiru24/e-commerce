@@ -1,6 +1,6 @@
 {% extends "layout.html" %}
 
-{% block title %}Products | E-Commerce Market{% endblock %}
+{% block title %}Dashboard | E-Commerce Market{% endblock %}
 {% block styles %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,62 +10,6 @@
 {% endblock %}
 {% block body %}
 
-<div class="admin-layout">
-
-    <aside class="admin-sidebar" id="admin-sidebar">
-
-        <div class="admin-brand">
-            E-Commerce Market.
-            <small class="admin-brand-label">
-                ADMIN DASHBOARD
-            </small>
-        </div>
-
-       
-        <nav class="admin-nav">
-
-            <a href="{{ url_for('admin.admin_dashboard') }}" class="active">
-                Dashboard
-            </a>
-
-            <a href="{{ url_for('admin.product_page') }}">
-                Products
-            </a>
-
-        </nav>
-
-
-        <div class="admin-logout">
-            <form action="{{ url_for('auth.logout') }}" method="POST">
-                <button type="submit">Log Out</button>
-            </form>
-        </div>
-
-    </aside>
-
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
-
-
-    <main class="admin-main">
-
-        <button
-            type="button"
-            class="sidebar-toggle"
-            id="sidebar-toggle"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="admin-sidebar"
-        >
-            <svg viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round">
-                <path d="M4 6h16"/>
-                <path d="M4 12h16"/>
-                <path d="M4 18h16"/>
-            </svg>
-        </button>
 
         <div class="admin-header">
             <div>
@@ -424,10 +368,5 @@
 
 </section>
 
-    </main>
-
-</div>
-
-<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
 
 {% endblock %}

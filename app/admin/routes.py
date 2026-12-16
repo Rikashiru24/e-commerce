@@ -16,6 +16,7 @@ import os
 from app.models import (
     Product,
     Category,
+    CartItem,
     Order,
     OrderItem,
     OrderStatus,
@@ -209,6 +210,18 @@ def product_page(payload):
         category_count=category_count
     )
     
+@admin_bp.route("/orders", methods=["GET"])
+@admin_required
+def orders_page(payload):
+    return render_template("admin/orders.html")
+
+
+@admin_bp.route("/reports", methods=["GET"])
+@admin_required
+def reports_page(payload):
+    return render_template("admin/reports.html")
+
+     
 
 @admin_bp.route("/create-products", methods=["POST"])
 @admin_required
@@ -280,3 +293,48 @@ def create_products(payload):
 
         flash("Failed to save product. All changes were rolled back.", "danger")
         return redirect(url_for("admin.product_page"))
+    
+@admin_bp.route("/delete-product", methods=["POST"])
+@admin_required
+def delete_product(payload):
+
+        product_id = request.form.get("product_id", type=int)
+
+        if not product_id:
+            flash("Invalid product selected.", "danger")
+            return redirect(url_for("admin.product_page"))
+
+        product = db.session.get(Product, product_id)
+
+        if not product:
+            flash("Product not found.", "danger")
+            return redirect(url_for("admin.product_page"))
+
+        existing_order = OrderItem.query.filter_by(
+            product_id=product.id
+        ).first()
+
+        if existing_order:
+            flash(
+                "This product cannot be deleted because it is linked to existing orders.",
+                "warning"
+            )
+            return redirect(url_for("admin.product_page"))
+
+        try:
+            CartItem.query.filter_by(
+                product_id=product.id
+            ).delete(synchronize_session=False)
+
+            db.session.delete(product)
+            db.session.commit()
+
+            flash("Product deleted successfully!", "success")
+
+        except SQLAlchemyError:
+            db.session.rollback()
+            flash("Failed to delete product. Please try again.", "danger")
+
+        return redirect(url_for("admin.product_page"))
+            
+            
