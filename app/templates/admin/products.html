@@ -1,275 +1,263 @@
-        {% extends "layout.html" %} 
+{% extends "layout.html" %}
 
-    {% block title %} Products | E-Commerce Market {% endblock %}
-    {% block styles %} 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"
-    {% endblock %}
+{% block title %} Products | E-Commerce Market {% endblock %}
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" {% endblock %} {% block body %} <div
+    class="admin-logout">
+<form action="{{ url_for('auth.logout') }}" method="POST">
+    <button type="submit">Log Out</button>
+</form>
+</div>
+</aside>
 
-    {% block body %}
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-        <div class="admin-logout">
-            <form action="{{ url_for('auth.logout') }}" method="POST">
-                <button type="submit">Log Out</button>
-            </form>
+<main class="admin-main">
+
+    <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Open navigation menu"
+        aria-expanded="false" aria-controls="admin-sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16"></path>
+            <path d="M4 12h16"></path>
+            <path d="M4 18h16"></path>
+        </svg>
+    </button>
+
+    <div class="admin-header">
+        <div>
+            <h1>Products</h1>
+            <p>Manage your product catalog, pricing, and inventory.</p>
         </div>
-    </aside>
+    </div>
 
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="admin-flash {{ category }}" role="status">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endwith %}
 
-    <main class="admin-main">
+    <section class="product-management">
 
-        <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Open navigation menu"
-            aria-expanded="false" aria-controls="admin-sidebar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M4 6h16"></path>
-                <path d="M4 12h16"></path>
-                <path d="M4 18h16"></path>
-            </svg>
-        </button>
+        <div class="product-toolbar">
+            <div class="product-intro">
+                <span class="admin-eyebrow">STORE MANAGEMENT</span>
+                <h2>Product Catalog</h2>
+                <p>Add products, update details, and keep track of stock.</p>
+            </div>
 
-        <div class="admin-header">
+            <button type="button" class="admin-button" id="open-add-product">
+                <span aria-hidden="true">+</span> Add Product
+            </button>
+        </div>
+
+        <div class="product-summary">
+            <div class="product-summary-card">
+                <span>Total Products</span>
+                <strong>{{ product_count }}</strong>
+            </div>
+
+            <div class="product-summary-card">
+                <span>In Stock</span>
+                <strong>{{ products|selectattr('stock', 'gt', 0)|list|length }}</strong>
+            </div>
+
+            <div class="product-summary-card">
+                <span>Out of Stock</span>
+                <strong>{{ out_of_stock }}</strong>
+            </div>
+
+            <div class="product-summary-card">
+                <span>Total Categories</span>
+                <strong>{{ category_count }}</strong>
+            </div>
+        </div>
+
+        <div class="admin-panel product-table-panel">
+
+            <div class="product-table-heading">
+                <div>
+                    <h2>All Products</h2>
+                    <p>Search, filter, and manage the items in your store.</p>
+                </div>
+
+                <div class="product-search">
+                    <input type="search" id="product-search" placeholder="Search products..."
+                        aria-label="Search products">
+                </div>
+            </div>
+
+            <div class="product-filters">
+                <select id="product-category-filter" aria-label="Filter by category">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <select id="product-stock-filter" aria-label="Filter by stock status">
+                    <option value="">All Stock Status</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="out-of-stock">Out of Stock</option>
+                </select>
+
+                <select id="product-sort" aria-label="Sort products">
+                    <option value="default">Default Sorting</option>
+                    <option value="name">Name: A to Z</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="stock-low">Stock: Low to High</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="admin-table product-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="product-table-body">
+                        {% for product in products %}
+                        <tr class="product-row" data-id="{{ product.id }}" data-name="{{ product.product_name|lower }}"
+                            data-price="{{ product.price }}" data-stock="{{ product.stock }}"
+                            data-category="{{ product.category_id or '' }}">
+                            <td>
+                                <div class="product-name-cell">
+                                    {% if product.image_filename %}
+                                    {% if product.image_filename.startswith('http') %}
+                                    <img src="{{ product.image_filename }}" alt="{{ product.product_name }}"
+                                        class="product-thumbnail" loading="lazy">
+                                    {% else %}
+                                    <img src="{{ url_for('static', filename='images/' ~ product.image_filename) }}"
+                                        alt="{{ product.product_name }}" class="product-thumbnail" loading="lazy">
+                                    {% endif %}
+                                    {% else %}
+                                    <div class="product-thumbnail-placeholder" aria-hidden="true">
+                                        {{ product.product_name[0]|upper }}
+                                    </div>
+                                    {% endif %}
+
+                                    <div id="product-search-empty" class="search-empty" hidden>
+                                        No matching products found.
+                                    </div>
+                                </div>
+            </div>
+    </section>
+
+    <dialog class="admin-modal product-modal" id="add-product-modal">
+        <div class="modal-header">
             <div>
-                <h1>Products</h1>
-                <p>Manage your product catalog, pricing, and inventory.</p>
+                <span class="admin-eyebrow">PRODUCT MANAGEMENT</span>
+                <h2>Add New Product</h2>
             </div>
+
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">
+                &times;
+            </button>
         </div>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-        <div class="admin-flash {{ category }}" role="status">
-            {{ message }}
-        </div>
-        {% endfor %}
-        {% endwith %}
+        <p class="modal-description">Enter the product details and upload an image for your catalog.</p>
 
-        <section class="product-management">
-
-            <div class="product-toolbar">
-                <div class="product-intro">
-                    <span class="admin-eyebrow">STORE MANAGEMENT</span>
-                    <h2>Product Catalog</h2>
-                    <p>Add products, update details, and keep track of stock.</p>
-                </div>
-
-                <button type="button" class="admin-button" id="open-add-product">
-                    <span aria-hidden="true">+</span> Add Product
-                </button>
-            </div>
-
-            <div class="product-summary">
-                <div class="product-summary-card">
-                    <span>Total Products</span>
-                    <strong>{{ product_count }}</strong>
-                </div>
-
-                <div class="product-summary-card">
-                    <span>In Stock</span>
-                    <strong>{{ products|selectattr('stock', 'gt', 0)|list|length }}</strong>
-                </div>
-
-                <div class="product-summary-card">
-                    <span>Out of Stock</span>
-                    <strong>{{ out_of_stock }}</strong>
-                </div>
-
-                <div class="product-summary-card">
-                    <span>Total Categories</span>
-                    <strong>{{ category_count }}</strong>
-                </div>
-            </div>
-
-            <div class="admin-panel product-table-panel">
-
-                <div class="product-table-heading">
-                    <div>
-                        <h2>All Products</h2>
-                        <p>Search, filter, and manage the items in your store.</p>
+        <form action="{{ url_for('admin.create_products') }}" method="POST" enctype="multipart/form-data"
+            id="add-product-form">
+            <div class="product-modal-grid">
+                <div class="product-fields">
+                    <div class="modal-form-group">
+                        <label for="product-name">Product Name</label>
+                        <input type="text" id="product-name" name="product-name" placeholder="Enter product name"
+                            required>
                     </div>
 
-                    <div class="product-search">
-                        <input type="search" id="product-search" placeholder="Search products..."
-                            aria-label="Search products">
-                    </div>
-                </div>
+                    <div class="product-input-row">
+                        <div class="modal-form-group">
+                            <label for="product-price">Price (PHP)</label>
+                            <input type="number" id="product-price" name="price" min="0" step="0.01" placeholder="0.00"
+                                required>
+                        </div>
 
-                <div class="product-filters">
-                    <select id="product-category-filter" aria-label="Filter by category">
-                        <option value="">All Categories</option>
-                        {% for category in categories %}
-                        <option value="{{ category.id }}">{{ category.name }}</option>
-                        {% endfor %}
-                    </select>
-
-                    <select id="product-stock-filter" aria-label="Filter by stock status">
-                        <option value="">All Stock Status</option>
-                        <option value="in-stock">In Stock</option>
-                        <option value="out-of-stock">Out of Stock</option>
-                    </select>
-
-                    <select id="product-sort" aria-label="Sort products">
-                        <option value="default">Default Sorting</option>
-                        <option value="name">Name: A to Z</option>
-                        <option value="price-low">Price: Low to High</option>
-                        <option value="price-high">Price: High to Low</option>
-                        <option value="stock-low">Stock: Low to High</option>
-                    </select>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="admin-table product-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Product</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Price</th>
-                                <th scope="col">Stock</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="product-table-body">
-                            {% for product in products %}
-                            <tr class="product-row" data-id="{{ product.id }}"
-                                data-name="{{ product.product_name|lower }}" data-price="{{ product.price }}"
-                                data-stock="{{ product.stock }}" data-category="{{ product.category_id or '' }}">
-                                <td>
-                                    <div class="product-name-cell">
-                                        {% if product.image_filename %}
-                                        {% if product.image_filename.startswith('http') %}
-                                        <img src="{{ product.image_filename }}" alt="{{ product.product_name }}"
-                                            class="product-thumbnail" loading="lazy">
-                                        {% else %}
-                                        <img src="{{ url_for('static', filename='images/' ~ product.image_filename) }}"
-                                            alt="{{ product.product_name }}" class="product-thumbnail" loading="lazy">
-                                        {% endif %}
-                                        {% else %}
-                                        <div class="product-thumbnail-placeholder" aria-hidden="true">
-                                            {{ product.product_name[0]|upper }}
-                                        </div>
-                                        {% endif %}
-
-<<<<<<< HEAD
-                                        <div>
-                                            <strong>{{ product.product_name }}</strong>
-                                            <small>SKU #{{ product.id }}</small>
-                                        </div>
-=======
-                        <div id="product-search-empty" class="search-empty" hidden>
-                            No matching products found.
+                        <div class="modal-form-group">
+                            <label for="product-stock">Stock</label>
+                            <input type="number" id="product-stock" name="stock" min="0" value="0" required>
                         </div>
                     </div>
-                </div>
-            </section>
 
-            <dialog class="admin-modal product-modal" id="add-product-modal">
-                <div class="modal-header">
-                    <div>
-                        <span class="admin-eyebrow">PRODUCT MANAGEMENT</span>
-                        <h2>Add New Product</h2>
+
+                    <div class="modal-form-group">
+
+                        <label for="category-name">Product Category</label>
+
+                        <select name="category-name" id="category-name" required>
+                            <option value="">Select a category</option>
+
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+
+                            <option value="new">+ Create New Category</option>
+                        </select>
+
                     </div>
 
-                <button type="button" class="modal-close" data-close-modal aria-label="Close">
-                    &times;
-                </button>
-            </div>
+                    <div class="modal-form-group new-category-field" id="new-category-field" hidden>
+                        <label for="new-category">New Category Name</label>
 
-                <p class="modal-description">Enter the product details and upload an image for your catalog.</p>
+                        <input type="text" id="new-category" name="new-category" placeholder="Enter category name"
+                            maxlength="80" disabled>
 
-                <form action="{{ url_for('admin.create_products') }}" method="POST" enctype="multipart/form-data"
-                    id="add-product-form">
-                    <div class="product-modal-grid">
-                        <div class="product-fields">
-                            <div class="modal-form-group">
-                                <label for="product-name">Product Name</label>
-                                <input type="text" id="product-name" name="product-name"
-                                    placeholder="Enter product name" required>
+                        <small>
+                            Your new category will be saved when you create the product.
+                        </small>
+                    </div>
+
+
+                    <div class="product-image-upload">
+                        <label>Product Image</label>
+                        <label for="product-image" class="image-dropzone" id="product-image-dropzone">
+                            <img id="product-image-preview" alt="Product image preview" hidden>
+                            <div id="product-image-placeholder">
+                                <div class="upload-icon" aria-hidden="true">↑</div>
+                                <strong>Upload Product Image</strong>
+                                <span>Click to browse or drag an image here</span>
+                                <small>PNG, JPG, JPEG, WEBP</small>
                             </div>
+                            </td>
 
-                            <div class="product-input-row">
-                                <div class="modal-form-group">
-                                    <label for="product-price">Price (PHP)</label>
-                                    <input type="number" id="product-price" name="price" min="0" step="0.01"
-                                        placeholder="0.00" required>
+                            <td>{{ product.category_name or 'Uncategorized' }}</td>
+                            <td class="product-price">₱{{ "%.2f"|format(product.price) }}</td>
+                            <td>{{ product.stock }}</td>
+                            <td>
+                                {% if product.stock > 0 %}
+                                <span class="stock-badge in-stock">In Stock</span>
+                                {% else %}
+                                <span class="stock-badge out-of-stock">Out of Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="product-actions">
+                                    <button type="button" class="action-button edit-product" data-id="{{ product.id }}"
+                                        data-name="{{ product.product_name }}" data-price="{{ product.price }}"
+                                        data-stock="{{ product.stock }}" data-category="{{ product.category_id or '' }}"
+                                        data-image="{{ product.image_filename or '' }}"
+                                        aria-label="Edit {{ product.product_name }}">Edit</button>
+
+                                    <button type="button" class="action-button delete-product"
+                                        data-id="{{ product.id }}" data-name="{{ product.product_name }}"
+                                        aria-label="Delete {{ product.product_name }}">Delete</button>
                                 </div>
-
-                                <div class="modal-form-group">
-                                    <label for="product-stock">Stock</label>
-                                    <input type="number" id="product-stock" name="stock" min="0" value="0" required>
-                                </div>
-                            </div>
-
-
-                            <div class="modal-form-group">
-
-                                <label for="category-name">Product Category</label>
-
-                                <select name="category-name" id="category-name" required>
-                                    <option value="">Select a category</option>
-
-                                    {% for category in categories %}
-                                    <option value="{{ category.id }}">
-                                        {{ category.name }}
-                                    </option>
-                                    {% endfor %}
-
-                                    <option value="new">+ Create New Category</option>
-                                </select>
-
-                            </div>
-
-                            <div class="modal-form-group new-category-field" id="new-category-field" hidden>
-                                <label for="new-category">New Category Name</label>
-
-                                <input type="text" id="new-category" name="new-category"
-                                    placeholder="Enter category name" maxlength="80" disabled>
-
-                                <small>
-                                    Your new category will be saved when you create the product.
-                                </small>
-                            </div>
-
-
-                            <div class="product-image-upload">
-                                <label>Product Image</label>
-                                <label for="product-image" class="image-dropzone" id="product-image-dropzone">
-                                    <img id="product-image-preview" alt="Product image preview" hidden>
-                                    <div id="product-image-placeholder">
-                                        <div class="upload-icon" aria-hidden="true">↑</div>
-                                        <strong>Upload Product Image</strong>
-                                        <span>Click to browse or drag an image here</span>
-                                        <small>PNG, JPG, JPEG, WEBP</small>
->>>>>>> 512199aec7d26a077f8bbd99a3eeaa358deaef80
-                                    </div>
-                                </td>
-
-                                <td>{{ product.category_name or 'Uncategorized' }}</td>
-                                <td class="product-price">₱{{ "%.2f"|format(product.price) }}</td>
-                                <td>{{ product.stock }}</td>
-                                <td>
-                                    {% if product.stock > 0 %}
-                                    <span class="stock-badge in-stock">In Stock</span>
-                                    {% else %}
-                                    <span class="stock-badge out-of-stock">Out of Stock</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <div class="product-actions">
-                                        <button type="button" class="action-button edit-product"
-                                            data-id="{{ product.id }}" data-name="{{ product.product_name }}"
-                                            data-price="{{ product.price }}" data-stock="{{ product.stock }}"
-                                            data-category="{{ product.category_id or '' }}"
-                                            data-image="{{ product.image_filename or '' }}"
-                                            aria-label="Edit {{ product.product_name }}">Edit</button>
-
-                                        <button type="button" class="action-button delete-product"
-                                            data-id="{{ product.id }}" data-name="{{ product.product_name }}"
-                                            aria-label="Delete {{ product.product_name }}">Delete</button>
-                                    </div>
-                                </td>
+                            </td>
                             </tr>
                             {% else %}
                             <tr>
@@ -278,200 +266,206 @@
                                 </td>
                             </tr>
                             {% endfor %}
-                        </tbody>
-                    </table>
+                            </tbody>
+                            </table>
 
-                    <div id="product-search-empty" class="search-empty" hidden>
-                        No matching products found.
+                            <div id="product-search-empty" class="search-empty" hidden>
+                                No matching products found.
+                            </div>
                     </div>
                 </div>
-            </div>
-        </section>
+                </section>
 
-        <dialog class="admin-modal product-modal" id="add-product-modal">
-            <div class="modal-header">
-                <div>
-                    <span class="admin-eyebrow">PRODUCT MANAGEMENT</span>
-                    <h2>Add New Product</h2>
-                </div>
-
-                <button type="button" class="modal-close" data-close-modal aria-label="Close">
-                    &times;
-                </button>
-            </div>
-
-            <p class="modal-description">Enter the product details and upload an image for your catalog.</p>
-
-            <form action="{{ url_for('admin.create_products') }}" method="POST" enctype="multipart/form-data"
-                id="add-product-form">
-                <div class="product-modal-grid">
-                    <div class="product-fields">
-                        <div class="modal-form-group">
-                            <label for="product-name">Product Name</label>
-                            <input type="text" id="product-name" name="product-name" placeholder="Enter product name"
-                                required>
+                <dialog class="admin-modal product-modal" id="add-product-modal">
+                    <div class="modal-header">
+                        <div>
+                            <span class="admin-eyebrow">PRODUCT MANAGEMENT</span>
+                            <h2>Add New Product</h2>
                         </div>
 
-                        <div class="product-input-row">
-                            <div class="modal-form-group">
-                                <label for="product-price">Price (PHP)</label>
-                                <input type="number" id="product-price" name="price" min="0" step="0.01"
-                                    placeholder="0.00" required>
-                            </div>
+                        <button type="button" class="modal-close" data-close-modal aria-label="Close">
+                            &times;
+                        </button>
+                    </div>
 
-                            <div class="modal-form-group">
-                                <label for="product-stock">Stock</label>
-                                <input type="number" id="product-stock" name="stock" min="0" value="0" required>
-                            </div>
-                        </div>
+                    <p class="modal-description">Enter the product details and upload an image for your catalog.</p>
 
-
-                        <div class="modal-form-group">
-
-                            <label for="category-name">Product Category</label>
-
-                            <select name="category-name" id="category-name" required>
-                                <option value="">Select a category</option>
-
-                                {% for category in categories %}
-                                <option value="{{ category.id }}">
-                                    {{ category.name }}
-                                </option>
-                                {% endfor %}
-
-                                <option value="new">+ Create New Category</option>
-                            </select>
-
-                        </div>
-
-                        <div class="modal-form-group new-category-field" id="new-category-field" hidden>
-                            <label for="new-category">New Category Name</label>
-
-                            <input type="text" id="new-category" name="new-category" placeholder="Enter category name"
-                                maxlength="80" disabled>
-
-                            <small>
-                                Your new category will be saved when you create the product.
-                            </small>
-                        </div>
-
-
-                        <div class="product-image-upload">
-                            <label>Product Image</label>
-                            <label for="product-image" class="image-dropzone" id="product-image-dropzone">
-                                <img id="product-image-preview" alt="Product image preview" hidden>
-                                <div id="product-image-placeholder">
-                                    <div class="upload-icon" aria-hidden="true">↑</div>
-                                    <strong>Upload Product Image</strong>
-                                    <span>Click to browse or drag an image here</span>
-                                    <small>PNG, JPG, JPEG, WEBP</small>
+                    <form action="{{ url_for('admin.create_products') }}" method="POST" enctype="multipart/form-data"
+                        id="add-product-form">
+                        <div class="product-modal-grid">
+                            <div class="product-fields">
+                                <div class="modal-form-group">
+                                    <label for="product-name">Product Name</label>
+                                    <input type="text" id="product-name" name="product-name"
+                                        placeholder="Enter product name" required>
                                 </div>
-                            </label>
 
-                            <input type="file" id="product-image" name="image" accept=".png,.jpg,.jpeg,.webp" hidden>
+                                <div class="product-input-row">
+                                    <div class="modal-form-group">
+                                        <label for="product-price">Price (PHP)</label>
+                                        <input type="number" id="product-price" name="price" min="0" step="0.01"
+                                            placeholder="0.00" required>
+                                    </div>
 
-                            <button type="button" class="remove-image-button" id="remove-product-image" hidden>Remove
-                                Image</button>
-                        </div>
-                    </div>
+                                    <div class="modal-form-group">
+                                        <label for="product-stock">Stock</label>
+                                        <input type="number" id="product-stock" name="stock" min="0" value="0" required>
+                                    </div>
+                                </div>
 
-                    <div class="modal-actions">
-                        <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                        <button type="submit" class="admin-button">Create Product</button>
-                    </div>
-            </form>
-        </dialog>
 
-        <dialog class="admin-modal product-modal" id="edit-product-modal">
-            <div class="modal-header">
-                <div>
-                    <span class="admin-eyebrow">PRODUCT MANAGEMENT</span>
-                    <h2>Edit Product</h2>
-                </div>
+                                <div class="modal-form-group">
 
-                <button type="button" class="modal-close" data-close-modal aria-label="Close">
-                    &times;
-                </button>
-            </div>
+                                    <label for="category-name">Product Category</label>
 
-            <p class="modal-description">Review the product information below. Saving is not connected to the
-                backend yet.</p>
+                                    <select name="category-name" id="category-name" required>
+                                        <option value="">Select a category</option>
 
-            <form id="edit-product-form" action="#" method="POST" enctype="multipart/form-data"
-                data-preview-only="true">
-                <div class="product-modal-grid">
-                    <div class="product-fields">
-                        <div class="modal-form-group">
-                            <label for="edit-product-name">Product Name</label>
-                            <input type="text" id="edit-product-name" name="product-name" required>
-                        </div>
+                                        {% for category in categories %}
+                                        <option value="{{ category.id }}">
+                                            {{ category.name }}
+                                        </option>
+                                        {% endfor %}
 
-                        <div class="product-input-row">
-                            <div class="modal-form-group">
-                                <label for="edit-product-price">Price (PHP)</label>
-                                <input type="number" id="edit-product-price" name="price" min="0" step="0.01" required>
+                                        <option value="new">+ Create New Category</option>
+                                    </select>
+
+                                </div>
+
+                                <div class="modal-form-group new-category-field" id="new-category-field" hidden>
+                                    <label for="new-category">New Category Name</label>
+
+                                    <input type="text" id="new-category" name="new-category"
+                                        placeholder="Enter category name" maxlength="80" disabled>
+
+                                    <small>
+                                        Your new category will be saved when you create the product.
+                                    </small>
+                                </div>
+
+
+                                <div class="product-image-upload">
+                                    <label>Product Image</label>
+                                    <label for="product-image" class="image-dropzone" id="product-image-dropzone">
+                                        <img id="product-image-preview" alt="Product image preview" hidden>
+                                        <div id="product-image-placeholder">
+                                            <div class="upload-icon" aria-hidden="true">↑</div>
+                                            <strong>Upload Product Image</strong>
+                                            <span>Click to browse or drag an image here</span>
+                                            <small>PNG, JPG, JPEG, WEBP</small>
+                                        </div>
+                                    </label>
+
+                                    <input type="file" id="product-image" name="image" accept=".png,.jpg,.jpeg,.webp"
+                                        hidden>
+
+                                    <button type="button" class="remove-image-button" id="remove-product-image"
+                                        hidden>Remove
+                                        Image</button>
+                                </div>
                             </div>
 
-                            <div class="modal-form-group">
-                                <label for="edit-product-stock">Stock</label>
-                                <input type="number" id="edit-product-stock" name="stock" min="0" required>
+                            <div class="modal-actions">
+                                <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
+                                <button type="submit" class="admin-button">Create Product</button>
+                            </div>
+                    </form>
+                </dialog>
+
+                <dialog class="admin-modal product-modal" id="edit-product-modal">
+                    <div class="modal-header">
+                        <div>
+                            <span class="admin-eyebrow">PRODUCT MANAGEMENT</span>
+                            <h2>Edit Product</h2>
+                        </div>
+
+                        <button type="button" class="modal-close" data-close-modal aria-label="Close">
+                            &times;
+                        </button>
+                    </div>
+
+                    <p class="modal-description">Review the product information below. Saving is not connected to the
+                        backend yet.</p>
+
+                    <form id="edit-product-form" action="#" method="POST" enctype="multipart/form-data"
+                        data-preview-only="true">
+                        <div class="product-modal-grid">
+                            <div class="product-fields">
+                                <div class="modal-form-group">
+                                    <label for="edit-product-name">Product Name</label>
+                                    <input type="text" id="edit-product-name" name="product-name" required>
+                                </div>
+
+                                <div class="product-input-row">
+                                    <div class="modal-form-group">
+                                        <label for="edit-product-price">Price (PHP)</label>
+                                        <input type="number" id="edit-product-price" name="price" min="0" step="0.01"
+                                            required>
+                                    </div>
+
+                                    <div class="modal-form-group">
+                                        <label for="edit-product-stock">Stock</label>
+                                        <input type="number" id="edit-product-stock" name="stock" min="0" required>
+                                    </div>
+                                </div>
+
+                                <div class="modal-form-group">
+                                    <label for="edit-product-category">Category</label>
+                                    <select id="edit-product-category" name="category_id" required>
+                                        {% for category in categories %}
+                                        <option value="{{ category.id }}">{{ category.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="product-image-upload">
+                                <label>Product Image</label>
+                                <label for="edit-product-image" class="image-dropzone">
+                                    <img id="edit-product-image-preview" class="edit-image-preview"
+                                        alt="Current product image" hidden>
+                                    <div id="edit-product-image-placeholder" class="image-placeholder">
+                                        <div class="upload-icon" aria-hidden="true">↑</div>
+                                        <strong>Choose a replacement image</strong>
+                                        <span>Click to browse your files</span>
+                                        <small>PNG, JPG, JPEG, WEBP</small>
+                                    </div>
+                                </label>
+                                <input type="file" id="edit-product-image" name="image" accept=".png,.jpg,.jpeg,.webp"
+                                    hidden>
                             </div>
                         </div>
 
-                        <div class="modal-form-group">
-                            <label for="edit-product-category">Category</label>
-                            <select id="edit-product-category" name="category_id" required>
-                                {% for category in categories %}
-                                <option value="{{ category.id }}">{{ category.name }}</option>
-                                {% endfor %}
-                            </select>
+                        <p class="preview-only-note">Product editing is currently a preview only. No changes will be
+                            saved.
+                        </p>
+
+                        <div class="modal-actions">
+                            <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
+                            <button type="submit" class="admin-button">Save Changes</button>
                         </div>
-                    </div>
+                    </form>
+                </dialog>
 
-                    <div class="product-image-upload">
-                        <label>Product Image</label>
-                        <label for="edit-product-image" class="image-dropzone">
-                            <img id="edit-product-image-preview" class="edit-image-preview" alt="Current product image"
-                                hidden>
-                            <div id="edit-product-image-placeholder" class="image-placeholder">
-                                <div class="upload-icon" aria-hidden="true">↑</div>
-                                <strong>Choose a replacement image</strong>
-                                <span>Click to browse your files</span>
-                                <small>PNG, JPG, JPEG, WEBP</small>
-                            </div>
-                        </label>
-                        <input type="file" id="edit-product-image" name="image" accept=".png,.jpg,.jpeg,.webp" hidden>
-                    </div>
-                </div>
+                <dialog class="admin-modal delete-modal" id="delete-product-modal">
+                    <div class="delete-icon" aria-hidden="true">!</div>
+                    <h2>Delete Product?</h2>
+                    <p>Are you sure you want to delete <strong id="delete-product-name"></strong>?</p>
+                    <p class="delete-warning">This action cannot be undone. Product deletion is not connected to the
+                        backend
+                        yet.</p>
 
-                <p class="preview-only-note">Product editing is currently a preview only. No changes will be saved.
-                </p>
+                    <form id="delete-product-form" action="#" method="POST" data-preview-only="true">
+                        <div class="modal-actions">
+                            <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
+                            <button type="submit" class="admin-delete-button">Delete Product</button>
+                        </div>
+                    </form>
+                </dialog>
 
-                <div class="modal-actions">
-                    <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                    <button type="submit" class="admin-button">Save Changes</button>
-                </div>
-            </form>
-        </dialog>
+                <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
 
-        <dialog class="admin-modal delete-modal" id="delete-product-modal">
-            <div class="delete-icon" aria-hidden="true">!</div>
-            <h2>Delete Product?</h2>
-            <p>Are you sure you want to delete <strong id="delete-product-name"></strong>?</p>
-            <p class="delete-warning">This action cannot be undone. Product deletion is not connected to the backend
-                yet.</p>
-
-            <form id="delete-product-form" action="#" method="POST" data-preview-only="true">
-                <div class="modal-actions">
-                    <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                    <button type="submit" class="admin-delete-button">Delete Product</button>
-                </div>
-            </form>
-        </dialog>
-
-        <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
-
-    </main>
+</main>
 </div>
 
 <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
@@ -494,4 +488,4 @@
             setSidebarOpen(!sidebar.classList.contains("is-open"));
         });
 
-{% endblock %}
+        {% endblock %}
