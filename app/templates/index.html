@@ -1,10 +1,13 @@
+
 {% extends "base.html" %}
 
 {% block title %}Homepage{% endblock %}
 
 {% block body %}
+
 <main class="container">
 
+    <!-- HERO SECTION -->
     <section class="hero">
         <div class="hero-content">
             <span class="eyebrow">YOUR EVERYDAY FINDS</span>
@@ -22,47 +25,103 @@
         </div>
     </section>
 
-    <!-- SEARCH BAR ABOVE PRODUCT COLLECTION -->
-    <div class="collection-search">
-        <form class="search-bar" id="search-form">
+    <!-- SERVER-SIDE FILTER FORM -->
+    <form
+        id="filter-form"
+        method="GET"
+        action="{{ url_for('shop.homepage') }}"
+    >
 
-            <input type="search" id="search-input" placeholder="Search products..." aria-label="Search products">
+        <!-- SEARCH BAR -->
+        <div class="collection-search">
 
-            <button type="submit">Search</button>
+            <div class="search-bar">
 
-        </form>
-    </div>
+                <input
+                    type="search"
+                    id="search-input"
+                    name="q"
+                    placeholder="Search products..."
+                    value="{{ search }}"
+                    aria-label="Search products"
+                >
 
-    <div class="shop-layout">
-
-        <section class="products-section" id="products">
-
-            <!-- COLLECTION HEADING -->
-            <div class="section-heading">
-
-                <div>
-                    <span class="eyebrow">EXPLORE OUR COLLECTION</span>
-                    <h2 id="section-title">All Products</h2>
-                </div>
-
-                <select id="sort-products" aria-label="Sort products">
-                    <option value="default">Default sorting</option>
-                    <option value="low">Price: Low to High</option>
-                    <option value="high">Price: High to Low</option>
-                    <option value="name">Name: A to Z</option>
-                </select>
+                <button type="submit">
+                    Search
+                </button>
 
             </div>
 
-            <p class="product-results" id="product-results" aria-live="polite"></p>
+        </div>
 
-            <!-- PRODUCT CARDS -->
+        <!-- SHOP LAYOUT -->
+        <div class="shop-layout">
+
+            <!-- PRODUCT COLLECTION -->
+            <section class="products-section" id="products">
+
+                <!-- COLLECTION HEADING -->
+                <div class="section-heading">
+
+                    <div>
+                        <span class="eyebrow">EXPLORE OUR COLLECTION</span>
+
+                        <h2 id="section-title">
+                            {% if search %}
+                                Search Results
+                            {% elif selected_categories %}
+                                Filtered Products
+                            {% else %}
+                                All Products
+                            {% endif %}
+                        </h2>
+                    </div>
+
+                    <!-- SORTING -->
+                    <select
+                        id="sort-products"
+                        name="sort"
+                        aria-label="Sort products"
+                        onchange="this.form.submit()"
+                    >
+
+                        <option value="default"
+                            {% if sort_by == 'default' %}selected{% endif %}>
+                            Default sorting
+                        </option>
+
+                        <option value="low"
+                            {% if sort_by == 'low' %}selected{% endif %}>
+                            Price: Low to High
+                        </option>
+
+                        <option value="high"
+                            {% if sort_by == 'high' %}selected{% endif %}>
+                            Price: High to Low
+                        </option>
+
+                        <option value="name"
+                            {% if sort_by == 'name' %}selected{% endif %}>
+                            Name: A to Z
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- PRODUCT COUNT -->
+                <p class="product-results" id="product-results" aria-live="polite">
+                    Showing {{ products|length }} products
+                </p>
+
+                <!-- PRODUCT CARDS -->
                 <div class="product-grid" id="product-grid">
 
                     {% for product in products %}
 
                         <article class="product-card">
 
+                            <!-- PRODUCT IMAGE -->
                             <div class="product-image">
 
                                 {% if product.image_filename and product.image_filename.startswith('http') %}
@@ -91,6 +150,7 @@
 
                             </div>
 
+                            <!-- PRODUCT INFORMATION -->
                             <div class="product-info">
 
                                 <span class="product-category">
@@ -105,6 +165,7 @@
                                     ₱{{ "{:,.2f}".format(product.price) }}
                                 </p>
 
+                                <!-- STOCK STATUS -->
                                 {% if product.stock > 0 %}
 
                                     <p class="stock-status">
@@ -125,102 +186,158 @@
 
                     {% else %}
 
+                        <!-- EMPTY STATE -->
                         <div class="empty-state">
+
                             <h3>No products found</h3>
-                            <p>There are currently no products available.</p>
+
+                            <p>
+                                Try changing your search or filters.
+                            </p>
+
+                            <a
+                                href="{{ url_for('shop.homepage') }}"
+                                class="primary-btn"
+                            >
+                                Clear Filters
+                            </a>
+
+                        </div>
+
+                        <div class="empty-state" id="live-empty-state" hidden>
+                            <h3>No products found</h3>
+                            <p>Try another product name or category.</p>
                         </div>
 
                     {% endfor %}
 
                 </div>
 
-            <!-- EMPTY STATE -->
-            <div class="empty-state" id="empty-state" hidden>
-                <h3>No products found</h3>
-                <p>Try changing your search or filters.</p>
+            </section>
 
-                <button type="button" class="primary-btn" id="clear-results">
-                    Clear Filters
-                </button>
-            </div>
+            <!-- FILTER SIDEBAR -->
+            <aside class="sidebar" id="filters">
 
-        </section>
+                <div class="sidebar-heading">
 
-        <!-- FILTER SIDEBAR -->
-        <aside class="sidebar" id="filters">
+                    <h2>Filters</h2>
 
-            <div class="sidebar-heading">
-                <h2>Filters</h2>
-                <button type="button" id="reset-filters">Reset</button>
-            </div>
+                    <a
+                        href="{{ url_for('shop.homepage') }}"
+                        class="reset-filter-link"
+                    >
+                        Reset
+                    </a>
 
-            <fieldset class="filter-group">
-                <legend>Availability</legend>
-
-                <label>
-                    <input type="checkbox" name="availability" value="in-stock">
-                    In Stock
-                </label>
-
-                <label>
-                    <input type="checkbox" name="availability" value="out-of-stock">
-                    Out of Stock
-                </label>
-            </fieldset>
-
-            <fieldset class="filter-group">
-                <legend>Categories</legend>
-
-                <label>
-                    <input type="checkbox" name="category" value="Fashion">
-                    Fashion
-                </label>
-
-                <label>
-                    <input type="checkbox" name="category" value="Electronics">
-                    Electronics
-                </label>
-
-                <label>
-                    <input type="checkbox" name="category" value="Home">
-                    Home
-                </label>
-
-                <label>
-                    <input type="checkbox" name="category" value="Beauty">
-                    Beauty
-                </label>
-
-                <label>
-                    <input type="checkbox" name="category" value="Accessories">
-                    Accessories
-                </label>
-            </fieldset>
-
-            <div class="filter-group">
-                <h3>Price Range</h3>
-
-                <input type="range" id="price-range" min="0" max="5000" step="50" value="5000"
-                    aria-label="Maximum product price">
-
-                <div class="price-labels">
-                    <span>₱0</span>
-                    <span id="price-value">₱5,000</span>
                 </div>
-            </div>
 
-            <button type="button" class="primary-btn filter-btn" id="apply-filters">
-                View Results
-            </button>
+                <!-- AVAILABILITY -->
+                <fieldset class="filter-group">
 
-        </aside>
+                    <legend>Availability</legend>
 
-    </div>
+                    <label>
 
+                        <input
+                            type="checkbox"
+                            name="availability"
+                            value="in-stock"
+                            {% if 'in-stock' in selected_availability %}checked{% endif %}
+                        >
+
+                        In Stock
+
+                    </label>
+
+                    <label>
+
+                        <input
+                            type="checkbox"
+                            name="availability"
+                            value="out-of-stock"
+                            {% if 'out-of-stock' in selected_availability %}checked{% endif %}
+                        >
+
+                        Out of Stock
+
+                    </label>
+
+                </fieldset>
+
+                <!-- DYNAMIC CATEGORIES -->
+                <fieldset class="filter-group">
+
+                    <legend>Categories</legend>
+
+                    {% for category in categories %}
+
+                        <label>
+
+                            <input
+                                type="checkbox"
+                                name="category"
+                                value="{{ category.name }}"
+                                {% if category.name in selected_categories %}checked{% endif %}
+                            >
+
+                            {{ category.name }}
+
+                        </label>
+
+                    {% else %}
+
+                        <p class="filter-empty">
+                            No categories available.
+                        </p>
+
+                    {% endfor %}
+
+                </fieldset>
+
+                <!-- PRICE RANGE -->
+                <div class="filter-group">
+
+                    <h3>Price Range</h3>
+
+                    <input
+                        type="range"
+                        id="price-range"
+                        name="max_price"
+                        min="0"
+                        max="{{ slider_max }}"
+                        step="50"
+                        value="{{ max_price }}"
+                        aria-label="Maximum product price"
+                    >
+
+                    <div class="price-labels">
+
+                        <span>₱0</span>
+
+                        <span id="price-value">
+                            ₱{{ "{:,.0f}".format(max_price) }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- APPLY FILTERS -->
+                <button
+                    type="submit"
+                    class="primary-btn filter-btn"
+                >
+                    View Results
+                </button>
+
+            </aside>
+
+        </div>
+
+    </form>
 
 </main>
 
-
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
 
 {% endblock %}

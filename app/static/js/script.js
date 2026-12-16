@@ -1,232 +1,188 @@
-const productGrid = document.getElementById("product-grid");
-const productResults = document.getElementById("product-results");
+
+document.addEventListener("DOMContentLoaded", () => {
+
 const searchInput = document.getElementById("search-input");
-const searchForm = document.getElementById("search-form");
-const priceRange = document.getElementById("price-range");
-const priceValue = document.getElementById("price-value");
-const sortProducts = document.getElementById("sort-products");
-const emptyState = document.getElementById("empty-state");
-const sectionTitle = document.getElementById("section-title");
-const dealsLink = document.getElementById("deals-link");
+const productGrid = document.getElementById("product-grid");
 
-let dealsOnly = false;
+if (searchInput && productGrid) {
 
-function formatPrice(price) {
-    return new Intl.NumberFormat("en-PH", {
-        style: "currency",
-        currency: "PHP"
-    }).format(price);
-}
+    const productCards = Array.from(
+        productGrid.querySelectorAll(".product-card")
+    );
 
-function renderProducts(items) {
-    productGrid.innerHTML = "";
+    const productResults = document.getElementById("product-results");
+    const liveEmptyState = document.getElementById("live-empty-state");
+    const sectionTitle = document.getElementById("section-title");
 
-    items.forEach(product => {
-        const card = document.createElement("article");
+    const initialSectionTitle = sectionTitle
+        ? sectionTitle.textContent.trim()
+        : "All Products";
 
-        card.className = "product-card";
+    function filterProducts() {
 
-        card.innerHTML = `
-            <div class="product-image">
-                ${product.deal
-                    ? '<span class="deal-tag">Deal</span>'
-                    : ''}
-            </div>
+        const searchTerm = searchInput.value.trim().toLowerCase();
 
-            <div class="product-info">
+        let visibleCount = 0;
 
-                <span class="product-category">
-                    ${product.category}
-                </span>
+        productCards.forEach((card) => {
 
-                <h3 class="product-name">
-                    ${product.name}
-                </h3>
+            const productName =
+                card.querySelector(".product-name")?.textContent.toLowerCase() || "";
 
-                <p class="product-price">
-                    ${formatPrice(product.price)}
-                </p>
+            const productCategory =
+                card.querySelector(".product-category")?.textContent.toLowerCase() || "";
 
-                <p class="stock-status ${product.stock === 0 ? "unavailable" : ""}">
-                    ${product.stock > 0 ? "In Stock" : "Out of Stock"}
-                </p>
+            const matches = `${productName} ${productCategory}`.includes(searchTerm);
 
-                ${product.stock > 0
-                    ? '<a href="login.html" class="add-cart-btn">Add to Cart</a>'
-                    : '<button class="add-cart-btn" disabled>Out of Stock</button>'
-                }
+            card.hidden = !matches;
 
-            </div>
-        `;
+            if (matches) {
+                visibleCount++;
+            }
 
-        productGrid.appendChild(card);
-    });
-
-    productResults.textContent =
-        `Showing ${items.length} of ${products.length} products`;
-
-    emptyState.hidden = items.length !== 0;
-}
-
-function filterProducts() {
-    const search = searchInput.value.toLowerCase().trim();
-
-    const selectedCategories = Array.from(
-        document.querySelectorAll('input[name="category"]:checked')
-    ).map(input => input.value);
-
-    const selectedAvailability = Array.from(
-        document.querySelectorAll('input[name="availability"]:checked')
-    ).map(input => input.value);
-
-    const maxPrice = Number(priceRange.value);
-
-    let filtered = products.filter(product => {
-        const matchesSearch =
-            product.name.toLowerCase().includes(search) ||
-            product.category.toLowerCase().includes(search);
-
-        const matchesCategory =
-            selectedCategories.length === 0 ||
-            selectedCategories.includes(product.category);
-
-        const availability =
-            product.stock > 0 ? "in-stock" : "out-of-stock";
-
-        const matchesAvailability =
-            selectedAvailability.length === 0 ||
-            selectedAvailability.includes(availability);
-
-        const matchesPrice = product.price <= maxPrice;
-
-        const matchesDeals = !dealsOnly || product.deal;
-
-        return matchesSearch &&
-            matchesCategory &&
-            matchesAvailability &&
-            matchesPrice &&
-            matchesDeals;
-    });
-
-    if (sortProducts.value === "low") {
-        filtered.sort((a, b) => a.price - b.price);
-    }
-
-    if (sortProducts.value === "high") {
-        filtered.sort((a, b) => b.price - a.price);
-    }
-
-    if (sortProducts.value === "name") {
-        filtered.sort((a, b) => a.name.localeCompare(b.name));
-    }
-
-    renderProducts(filtered);
-}
-
-function resetFilters() {
-    searchInput.value = "";
-    priceRange.value = 5000;
-    priceValue.textContent = formatPrice(5000);
-    sortProducts.value = "default";
-
-    dealsOnly = false;
-
-    sectionTitle.textContent = "All Products";
-
-    document.querySelectorAll(".sidebar input[type='checkbox']")
-        .forEach(input => {
-            input.checked = false;
         });
 
+        if (productResults) {
+            productResults.textContent =
+                `Showing ${visibleCount} ${visibleCount === 1 ? "product" : "products"}`;
+        }
+
+        if (liveEmptyState) {
+            liveEmptyState.hidden =
+                visibleCount > 0 || productCards.length === 0;
+        }
+
+        if (sectionTitle) {
+            sectionTitle.textContent =
+                searchTerm ? "Search Results" : initialSectionTitle;
+        }
+
+    }
+
+    searchInput.addEventListener("input", filterProducts);
+
     filterProducts();
+
 }
 
-searchInput.addEventListener("input", filterProducts);
+    // PRESERVE SCROLL POSITION WHEN APPLYING FILTERS
 
-searchForm.addEventListener("submit", event => {
-    event.preventDefault();
+const filterForm = document.getElementById("filter-form");
 
-    filterProducts();
+if (filterForm) {
 
-    document.getElementById("products").scrollIntoView();
-});
+    filterForm.addEventListener("submit", () => {
 
-document.querySelectorAll(".sidebar input[type='checkbox']")
-    .forEach(input => {
-        input.addEventListener("change", filterProducts);
-    });
-
-priceRange.addEventListener("input", () => {
-    priceValue.textContent = formatPrice(Number(priceRange.value));
-
-    filterProducts();
-});
-
-sortProducts.addEventListener("change", filterProducts);
-
-dealsLink.addEventListener("click", () => {
-    resetFilters();
-
-    dealsOnly = true;
-
-    sectionTitle.textContent = "Special Deals";
-
-    filterProducts();
-});
-
-document.getElementById("apply-filters")
-    .addEventListener("click", () => {
-        filterProducts();
-
-        document.getElementById("products").scrollIntoView();
-    });
-
-document.getElementById("reset-filters")
-    .addEventListener("click", resetFilters);
-
-document.getElementById("clear-results")
-    .addEventListener("click", resetFilters);
-
-priceValue.textContent = formatPrice(Number(priceRange.value));
-
-
-// ACCOUNT DROPDOWN
-
-const accountButton = document.getElementById("account-button");
-const accountDropdown = document.getElementById("account-dropdown");
-
-if (accountButton && accountDropdown) {
-
-    accountButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-
-        const isOpen =
-            accountButton.getAttribute("aria-expanded") === "true";
-
-        accountButton.setAttribute("aria-expanded", String(!isOpen));
-        accountDropdown.hidden = isOpen;
-    });
-
-    document.addEventListener("click", (event) => {
-
-        if (!event.target.closest(".account-menu")) {
-            accountDropdown.hidden = true;
-            accountButton.setAttribute("aria-expanded", "false");
-        }
+        sessionStorage.setItem(
+            "filterScrollPosition",
+            window.scrollY
+        );
 
     });
 
-    document.addEventListener("keydown", (event) => {
+}
 
-        if (event.key === "Escape") {
-            accountDropdown.hidden = true;
-            accountButton.setAttribute("aria-expanded", "false");
-        }
+// RESTORE SCROLL POSITION AFTER RELOAD
+
+const savedPosition = sessionStorage.getItem("filterScrollPosition");
+
+if (savedPosition !== null) {
+
+    sessionStorage.removeItem("filterScrollPosition");
+
+    window.addEventListener("load", () => {
+
+        window.scrollTo({
+            top: Number(savedPosition),
+            behavior: "instant"
+        });
 
     });
 
 }
 
 
+        const priceRange = document.getElementById("price-range");
+        const priceValue = document.getElementById("price-value");
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat("en-PH", {
+                style: "currency",
+                currency: "PHP",
+                maximumFractionDigits: 0
+            }).format(price);
+        }
+
+        if (priceRange && priceValue) {
+
+            priceValue.textContent = formatPrice(priceRange.value);
+
+            priceRange.addEventListener("input", () => {
+                priceValue.textContent = formatPrice(priceRange.value);
+            });
+
+        }
 
 
+    // RESTORE PAGE SCROLL POSITION
+
+    const savedScrollPosition = sessionStorage.getItem("shopScrollPosition");
+
+    if (savedScrollPosition !== null) {
+
+        sessionStorage.removeItem("shopScrollPosition");
+
+        window.requestAnimationFrame(() => {
+            window.scrollTo({
+                top: Number(savedScrollPosition),
+                behavior: "instant"
+            });
+        });
+
+    }
+
+
+    // ACCOUNT DROPDOWN
+
+    const accountButton = document.getElementById("account-button");
+    const accountDropdown = document.getElementById("account-dropdown");
+
+    if (accountButton && accountDropdown) {
+
+        accountButton.addEventListener("click", (event) => {
+
+            event.stopPropagation();
+
+            const isOpen =
+                accountButton.getAttribute("aria-expanded") === "true";
+
+            accountButton.setAttribute("aria-expanded", String(!isOpen));
+            accountDropdown.hidden = isOpen;
+
+        });
+
+        document.addEventListener("click", (event) => {
+
+            if (!event.target.closest(".account-menu")) {
+
+                accountDropdown.hidden = true;
+                accountButton.setAttribute("aria-expanded", "false");
+
+            }
+
+        });
+
+        document.addEventListener("keydown", (event) => {
+
+            if (event.key === "Escape") {
+
+                accountDropdown.hidden = true;
+                accountButton.setAttribute("aria-expanded", "false");
+
+            }
+
+        });
+
+    }
+
+});
