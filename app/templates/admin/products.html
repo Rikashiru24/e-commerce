@@ -384,55 +384,51 @@
         </dialog>
 
         <dialog class="admin-modal delete-modal" id="delete-product-modal">
+
             <div class="delete-icon" aria-hidden="true">!</div>
+
             <h2>Delete Product?</h2>
-            <p>Are you sure you want to delete <strong id="delete-product-name"></strong>?</p>
-            <p class="delete-warning">This action cannot be undone. Product deletion is not connected to the backend
-                yet.</p>
 
-            <form id="delete-product-form" action="#" method="POST" data-preview-only="true">
+            <p>
+                Are you sure you want to delete
+                <strong id="delete-product-name"></strong>?
+            </p>
+
+            <p class="delete-warning">
+                This action cannot be undone. The product will be permanently deleted from your store.
+            </p>
+
+            <form
+                id="delete-product-form"
+                action="{{ url_for('admin.delete_product') }}"
+                method="POST"
+            >
+
+                <input
+                    type="hidden"
+                    id="delete-product-id"
+                    name="product_id"
+                >
+
                 <div class="modal-actions">
-                    <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                    <button type="submit" class="admin-delete-button">Delete Product</button>
-                </div>
-            </form>
-        </dialog>
 
-        <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+                    <button type="button" class="modal-cancel" data-close-modal>
+                        Cancel
+                    </button>
 
-    </main>
-</div>
-
-<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const sidebar = document.getElementById("admin-sidebar");
-        const toggle = document.getElementById("sidebar-toggle");
-        const overlay = document.getElementById("sidebar-overlay");
-
-        if (!sidebar || !toggle || !overlay) return;
-
-        const setSidebarOpen = open => {
-            sidebar.classList.toggle("is-open", open);
-            overlay.classList.toggle("is-visible", open);
-            document.body.classList.toggle("sidebar-open", open);
-            toggle.setAttribute("aria-expanded", String(open));
-        };
+                    <button type="submit" class="admin-delete-button">
+                        Delete Product
+                    </button>
 
         toggle.addEventListener("click", () => {
             setSidebarOpen(!sidebar.classList.contains("is-open"));
         });
+                </div>
 
-        overlay.addEventListener("click", () => setSidebarOpen(false));
+            </form>
 
-        sidebar.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", () => setSidebarOpen(false));
-        });
+        </dialog>
 
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") setSidebarOpen(false);
-        });
-    });
-</script>
+        <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
 
 {% endblock %}
