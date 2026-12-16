@@ -310,6 +310,9 @@ const newCategoryInput = document.getElementById("new-category");
 
     const deleteProductName =
         document.getElementById("delete-product-name");
+    
+    const deleteProductId =
+        document.getElementById("delete-product-id");
 
     let addImageObjectUrl = null;
     let editImageObjectUrl = null;
@@ -457,15 +460,21 @@ const newCategoryInput = document.getElementById("new-category");
     // DELETE PRODUCT MODAL
 
     document.querySelectorAll(".delete-product").forEach(button => {
-        button.addEventListener("click", () => {
-            if (deleteProductName) {
-                deleteProductName.textContent =
-                    button.dataset.name || "";
-            }
+    button.addEventListener("click", () => {
 
-            openModal(deleteProductModal);
-        });
+        if (deleteProductName) {
+            deleteProductName.textContent =
+                button.dataset.name || "";
+        }
+
+        if (deleteProductId) {
+            deleteProductId.value =
+                button.dataset.id || "";
+        }
+
+        openModal(deleteProductModal);
     });
+});
 
     // PRODUCT SEARCH AND FILTERING
 
@@ -612,11 +621,6 @@ const newCategoryInput = document.getElementById("new-category");
     bindPreviewOnlyForm(
         editProductForm,
         "Product editing is waiting for the backend endpoint. No changes were saved."
-    );
-
-    bindPreviewOnlyForm(
-        document.getElementById("delete-product-form"),
-        "Product deletion is waiting for the backend endpoint. No changes were made."
     );
 
     // RESET ADD PRODUCT FORM WHEN MODAL CLOSES
