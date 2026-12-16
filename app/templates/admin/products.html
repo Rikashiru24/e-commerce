@@ -73,7 +73,7 @@
                 </button>
             </div>
 
-            <div class="product-summary">
+                        <div class="product-summary">
                 <div class="product-summary-card">
                     <span>Total Products</span>
                     <strong>{{ product_count }}</strong>
@@ -81,7 +81,7 @@
 
                 <div class="product-summary-card">
                     <span>In Stock</span>
-                    <strong>{{ products|selectattr('stock', 'gt', 0)|list|length }}</strong>
+                    <strong>{{ in_stock_count }}</strong>
                 </div>
 
                 <div class="product-summary-card">

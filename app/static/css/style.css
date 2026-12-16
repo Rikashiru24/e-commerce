@@ -775,7 +775,7 @@ select {
 /* ACCOUNT PROFILE ICON */
 .account-menu {
     position: relative;
-    margin-left: auto;
+    margin-left:0;
     flex-shrink: 0;
 }
 
@@ -810,6 +810,7 @@ select {
 }
 
 .dropdown-item {
+    display: block;
     width: 100%;
     padding: 12px;
     border: none;
@@ -819,10 +820,22 @@ select {
     text-align: left;
     font-size: 13px;
     cursor: pointer;
+    box-sizing: border-box;
 }
 
 .dropdown-item:hover {
     background: var(--background);
+}
+
+.account-dropdown form {
+    margin: 0;
+    width: 100%;
+}
+
+.account-dropdown hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 5px 4px;
 }
 
 /* MOBILE HEADER */
@@ -847,3 +860,32 @@ select {
 .logout-item:hover {
     background: #FFF0F0;
 }
+
+/* HEADER ACTIONS */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* SHOPPING CART ICON */
+.cart-button {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--background);
+    color: var(--primary);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.cart-button:hover {
+    background: #DCE8D5;
+}
+

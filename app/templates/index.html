@@ -110,7 +110,7 @@
                 </div>
 
                 <!-- PRODUCT COUNT -->
-                <p class="product-results" aria-live="polite">
+                <p class="product-results" id="product-results" aria-live="polite">
                     Showing {{ products|length }} products
                 </p>
 
@@ -202,6 +202,11 @@
                                 Clear Filters
                             </a>
 
+                        </div>
+
+                        <div class="empty-state" id="live-empty-state" hidden>
+                            <h3>No products found</h3>
+                            <p>Try another product name or category.</p>
                         </div>
 
                     {% endfor %}

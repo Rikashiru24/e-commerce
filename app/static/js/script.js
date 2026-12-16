@@ -1,6 +1,70 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+const searchInput = document.getElementById("search-input");
+const productGrid = document.getElementById("product-grid");
+
+if (searchInput && productGrid) {
+
+    const productCards = Array.from(
+        productGrid.querySelectorAll(".product-card")
+    );
+
+    const productResults = document.getElementById("product-results");
+    const liveEmptyState = document.getElementById("live-empty-state");
+    const sectionTitle = document.getElementById("section-title");
+
+    const initialSectionTitle = sectionTitle
+        ? sectionTitle.textContent.trim()
+        : "All Products";
+
+    function filterProducts() {
+
+        const searchTerm = searchInput.value.trim().toLowerCase();
+
+        let visibleCount = 0;
+
+        productCards.forEach((card) => {
+
+            const productName =
+                card.querySelector(".product-name")?.textContent.toLowerCase() || "";
+
+            const productCategory =
+                card.querySelector(".product-category")?.textContent.toLowerCase() || "";
+
+            const matches = `${productName} ${productCategory}`.includes(searchTerm);
+
+            card.hidden = !matches;
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        if (productResults) {
+            productResults.textContent =
+                `Showing ${visibleCount} ${visibleCount === 1 ? "product" : "products"}`;
+        }
+
+        if (liveEmptyState) {
+            liveEmptyState.hidden =
+                visibleCount > 0 || productCards.length === 0;
+        }
+
+        if (sectionTitle) {
+            sectionTitle.textContent =
+                searchTerm ? "Search Results" : initialSectionTitle;
+        }
+
+    }
+
+    searchInput.addEventListener("input", filterProducts);
+
+    filterProducts();
+
+}
+
     // PRESERVE SCROLL POSITION WHEN APPLYING FILTERS
 
 const filterForm = document.getElementById("filter-form");

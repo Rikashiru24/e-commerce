@@ -171,13 +171,44 @@ def product_page(payload):
         .join(Category, Product.category_id == Category.id)
         .order_by(Product.id.desc())
     ).all()
+    
+        # Product Statistics
+    product_count = (
+        db.session.execute(
+            db.select(func.count(Product.id))
+        ).scalar() or 0
+    )
 
+    in_stock_count = (
+        db.session.execute(
+            db.select(func.count(Product.id))
+            .where(Product.stock > 0)
+        ).scalar() or 0
+    )
+
+    out_of_stock = (
+        db.session.execute(
+            db.select(func.count(Product.id))
+            .where(Product.stock == 0)
+        ).scalar() or 0
+    )
+
+    category_count = (
+        db.session.execute(
+            db.select(func.count(Category.id))
+        ).scalar() or 0
+    )
+    
     return render_template(
         "admin/products.html",
         categories=categories,
         products=products,
+        product_count=product_count,
+        in_stock_count=in_stock_count,
+        out_of_stock=out_of_stock,
+        category_count=category_count
     )
-
+    
 
 @admin_bp.route("/create-products", methods=["POST"])
 @admin_required
