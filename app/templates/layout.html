@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,22 +27,22 @@
             <nav class="admin-nav">
 
                 <a href="{{ url_for('admin.admin_dashboard') }}"
-                   class="{{ 'active' if request.endpoint == 'admin.admin_dashboard' else '' }}">
+                    class="{{ 'active' if request.endpoint == 'admin.admin_dashboard' else '' }}">
                     Dashboard
                 </a>
 
                 <a href="{{ url_for('admin.product_page') }}"
-                   class="{{ 'active' if request.endpoint == 'admin.product_page' else '' }}">
+                    class="{{ 'active' if request.endpoint == 'admin.product_page' else '' }}">
                     Products
                 </a>
 
                 <a href="{{ url_for('admin.orders_page') }}"
-                   class="{{ 'active' if request.endpoint == 'admin.orders_page' else '' }}">
+                    class="{{ 'active' if request.endpoint == 'admin.orders_page' else '' }}">
                     Orders
                 </a>
 
-                <a href="{{ url_for('admin.reports_page') }}"
-                   class="{{ 'active' if request.endpoint == 'admin.reports_page' else '' }}">
+                <a href="{{ url_for('admin.sale_reports') }}"
+                    class="{{ 'active' if request.endpoint == 'admin.sale_reports' else '' }}">
                     Sales Report
                 </a>
 
@@ -60,29 +60,21 @@
 
         <main class="admin-main">
 
-            <button
-                type="button"
-                class="sidebar-toggle"
-                id="sidebar-toggle"
-                aria-label="Open navigation menu"
-                aria-expanded="false"
-                aria-controls="admin-sidebar"
-            >
-                <svg viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round">
-                    <path d="M4 6h16"/>
-                    <path d="M4 12h16"/>
-                    <path d="M4 18h16"/>
+            <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Open navigation menu"
+                aria-expanded="false" aria-controls="admin-sidebar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 6h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 18h16" />
                 </svg>
             </button>
 
-    {% endif %}
+            {% endif %}
 
-    {% block body %}
-    {% endblock %}
+            {% block body %}
+            {% endblock %}
 
-    {% if is_admin_page %}
+            {% if is_admin_page %}
 
         </main>
     </div>
@@ -92,4 +84,5 @@
     {% endif %}
 
 </body>
+
 </html>

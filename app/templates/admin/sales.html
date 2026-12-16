@@ -1,0 +1,374 @@
+{% extends "layout.html" %}
+
+{% block title %}Sales Report | E-Commerce Market{% endblock %}
+
+{% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="admin-header">
+    <div>
+        <h1>Sales Report</h1>
+        <p>Track revenue, collections, top-selling items, and order performance.</p>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="admin-flash {{ category }}" role="status">
+    {{ message }}
+</div>
+{% endfor %}
+{% endwith %}
+
+<section class="dashboard-page">
+
+    <!-- Date & Status Filter Panel -->
+    <div class="admin-panel" style="margin-bottom: 0;">
+        <div class="dashboard-panel-heading" style="margin-bottom: 14px;">
+            <span class="dashboard-section-label">REPORT FILTERS</span>
+            <h2>Filter Sales Data</h2>
+        </div>
+
+        <form action="{{ url_for('admin.sale_reports') }}" method="GET" class="admin-form">
+            <div class="modal-form-group" style="flex: 1; min-width: 160px;">
+                <label for="start_date">Start Date</label>
+                <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
+            </div>
+
+            <div class="modal-form-group" style="flex: 1; min-width: 160px;">
+                <label for="end_date">End Date</label>
+                <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}">
+            </div>
+
+            <div class="modal-form-group" style="flex: 1; min-width: 180px;">
+                <label for="status">Order Status</label>
+                <select id="status" name="status">
+                    <option value="">All Statuses</option>
+                    {% for status in order_statuses %}
+                    <option value="{{ status }}" {% if filters.status==status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: flex; align-items: flex-end; gap: 10px;">
+                <button type="submit" class="admin-button">Apply Filter</button>
+                {% if filters.start_date or filters.end_date or filters.status %}
+                <a href="{{ url_for('admin.sale_reports') }}" class="action-button"
+                    style="padding: 12px 16px; text-decoration: none;">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- 6 KPI Summary Cards -->
+    <div class="dashboard-stats" style="margin: 0;">
+        <div class="dashboard-stat-card">
+            <div class="stat-card-header">
+                <span>Total Revenue</span>
+                <div class="stat-icon green" aria-hidden="true">₱</div>
+            </div>
+            <h2>₱{{ "{:,.2f}".format(total_revenue) }}</h2>
+            <p>Gross sales excluding cancelled orders</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="stat-card-header">
+                <span>Collected Revenue</span>
+                <div class="stat-icon green" aria-hidden="true">✓</div>
+            </div>
+            <h2>₱{{ "{:,.2f}".format(collected_revenue) }}</h2>
+            <p>Payments already collected</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="stat-card-header">
+                <span>Pending Collection</span>
+                <div class="stat-icon orange" aria-hidden="true">⧗</div>
+            </div>
+            <h2>₱{{ "{:,.2f}".format(pending_collection) }}</h2>
+            <p>Awaiting payment collection</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="stat-card-header">
+                <span>Active Orders</span>
+                <div class="stat-icon blue" aria-hidden="true">#</div>
+            </div>
+            <h2>{{ total_orders }}</h2>
+            <p>Non-cancelled orders in period</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="stat-card-header">
+                <span>Average Order Value</span>
+                <div class="stat-icon purple" aria-hidden="true">Ø</div>
+            </div>
+            <h2>₱{{ "{:,.2f}".format(avg_order_value) }}</h2>
+            <p>Average revenue per active order</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <div class="stat-card-header">
+                <span>Cancelled Orders</span>
+                <div class="stat-icon red" aria-hidden="true">!</div>
+            </div>
+            <h2>{{ cancelled_orders }}</h2>
+            <p>Excluded from gross revenue totals</p>
+        </div>
+    </div>
+
+    <!-- Category Sales & Order Status Breakdown -->
+    <div class="dashboard-content-grid">
+
+        <!-- Sales by Category -->
+        <div class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+                <span class="dashboard-section-label">CATEGORY PERFORMANCE</span>
+                <h2>Sales by Category</h2>
+                <p>Revenue and unit volume grouped by product category.</p>
+            </div>
+
+            {% if category_sales %}
+            <div class="inventory-summary">
+                {% for cat in category_sales %}
+                {% set share = ((cat.revenue / total_revenue) * 100) if total_revenue > 0 else 0 %}
+                <div>
+                    <div class="inventory-summary-row" style="margin-bottom: 6px;">
+                        <span>
+                            <strong>{{ cat.category_name }}</strong>
+                            <small style="color: var(--admin-muted);">({{ cat.units_sold }} sold)</small>
+                        </span>
+                        <strong>₱{{ "{:,.2f}".format(cat.revenue) }} ({{ "%.1f"|format(share) }}%)</strong>
+                    </div>
+                    <div class="inventory-progress">
+                        <div class="inventory-progress-fill available" style="width: {{ share }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-table">No category sales recorded for the selected filters.</div>
+            {% endif %}
+        </div>
+
+        <!-- Order Status Breakdown -->
+        <div class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+                <span class="dashboard-section-label">FULFILLMENT OVERVIEW</span>
+                <h2>Order Status Breakdown</h2>
+                <p>Order count and total value across each status.</p>
+            </div>
+
+            {% if status_breakdown %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Status</th>
+                            <th scope="col">Orders</th>
+                            <th scope="col">Total Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in status_breakdown %}
+                        <tr>
+                            <td>
+                                <span class="order-status-badge {{ row.status.value|lower }}">
+                                    {{ row.status.value }}
+                                </span>
+                            </td>
+                            <td><strong>{{ row.count }}</strong></td>
+                            <td class="product-price">₱{{ "{:,.2f}".format(row.total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-table">No order status data available.</div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Top-Selling Products -->
+    <div class="admin-panel product-table-panel" style="margin-bottom: 0;">
+        <div class="product-table-heading">
+            <div>
+                <h2>Top-Selling Products</h2>
+                <p>Top 10 products ranked by generated revenue.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="admin-table product-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Rank</th>
+                        <th scope="col">Product</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Units Sold</th>
+                        <th scope="col">Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in top_products %}
+                    <tr>
+                        <td><strong>#{{ loop.index }}</strong></td>
+                        <td>
+                            <div class="product-name-cell">
+                                {% if item.image_filename %}
+                                {% if item.image_filename.startswith('http') %}
+                                <img src="{{ item.image_filename }}" alt="{{ item.product_name }}"
+                                    class="product-thumbnail" loading="lazy">
+                                {% else %}
+                                <img src="{{ url_for('static', filename='images/' ~ item.image_filename) }}"
+                                    alt="{{ item.product_name }}" class="product-thumbnail" loading="lazy">
+                                {% endif %}
+                                {% else %}
+                                <div class="product-thumbnail-placeholder" aria-hidden="true">
+                                    {{ item.product_name[0]|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ item.product_name }}</strong>
+                                    <small>SKU #{{ item.product_id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.category_name or 'Uncategorized' }}</td>
+                        <td>{{ item.units_sold }}</td>
+                        <td class="product-price">₱{{ "{:,.2f}".format(item.revenue) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-table">
+                            No product sales found for the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Daily Sales Trend -->
+    <div class="admin-panel product-table-panel" style="margin-bottom: 0;">
+        <div class="product-table-heading">
+            <div>
+                <h2>Daily Sales Trend</h2>
+                <p>Day-by-day order volume and gross revenue.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Orders</th>
+                        <th scope="col">Daily Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in daily_sales %}
+                    <tr>
+                        <td><strong>{{ day.sale_date }}</strong></td>
+                        <td>{{ day.order_count }}</td>
+                        <td class="product-price">₱{{ "{:,.2f}".format(day.revenue) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-table">
+                            No daily sales records for the selected period.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="admin-panel product-table-panel" style="margin-bottom: 0;">
+        <div class="product-table-heading">
+            <div>
+                <h2>Recent Orders</h2>
+                <p>Latest 20 orders matching your active filters.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="admin-table orders-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Items</th>
+                        <th scope="col">Total Amount</th>
+                        <th scope="col">Order Status</th>
+                        <th scope="col">Payment Status</th>
+                        <th scope="col">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>
+                            <div class="order-customer">
+                                <strong>{{ order.user.first_name }} {{ order.user.last_name }}</strong>
+                                <small>{{ order.user.email }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="order-products">
+                                {% for item in order.items %}
+                                <div class="order-product-item">
+                                    <strong>{{ item.product.name if item.product else 'Deleted Product' }}</strong>
+                                    <small>{{ item.quantity }} &times; ₱{{ "{:,.2f}".format(item.price_at_purchase)
+                                        }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="product-price">₱{{ "{:,.2f}".format(order.total_amount) }}</td>
+                        <td>
+                            <span class="order-status-badge {{ order.order_status.value|lower }}">
+                                {{ order.order_status.value }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="payment-status-badge {{ order.payment_status.value|lower|replace(' ', '-') }}">
+                                {{ order.payment_status.value }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="order-time">
+                                {{ order.created_at.strftime('%b %d, %Y %I:%M %p') if order.created_at else '—' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="empty-table">
+                            No orders match the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}
