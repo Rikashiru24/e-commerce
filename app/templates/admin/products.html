@@ -1,6 +1,8 @@
+
 {% extends "layout.html" %}
 
-{% block title %} Products | E-Commerce Market {% endblock %}
+{% block title %}Products | E-Commerce Market{% endblock %}
+
 {% block styles %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,45 +12,13 @@
 
 {% block body %}
 
-<div class="admin-layout">
+<div class="admin-header">
+    <div>
+        <h1>Products</h1>
+        <p>Manage your product catalog, pricing, and inventory.</p>
+    </div>
+</div>
 
-    <aside class="admin-sidebar" id="admin-sidebar">
-        <div class="admin-brand">
-            E-Commerce Market.
-            <small class="admin-brand-label">ADMIN DASHBOARD</small>
-        </div>
-
-        <nav class="admin-nav">
-            <a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('admin.product_page') }}" class="active" aria-current="page">Products</a>
-        </nav>
-
-        <div class="admin-logout">
-            <form action="{{ url_for('auth.logout') }}" method="POST">
-                <button type="submit">Log Out</button>
-            </form>
-        </div>
-    </aside>
-
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
-
-    <main class="admin-main">
-
-        <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Open navigation menu"
-            aria-expanded="false" aria-controls="admin-sidebar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M4 6h16"></path>
-                <path d="M4 12h16"></path>
-                <path d="M4 18h16"></path>
-            </svg>
-        </button>
-
-        <div class="admin-header">
-            <div>
-                <h1>Products</h1>
-                <p>Manage your product catalog, pricing, and inventory.</p>
-            </div>
-        </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
@@ -420,9 +390,7 @@
                         Delete Product
                     </button>
 
-        toggle.addEventListener("click", () => {
-            setSidebarOpen(!sidebar.classList.contains("is-open"));
-        });
+     
                 </div>
 
             </form>
