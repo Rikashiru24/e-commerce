@@ -827,6 +827,7 @@ select {
     background: var(--background);
 }
 
+<<<<<<< HEAD
 .account-dropdown form {
     margin: 0;
     width: 100%;
@@ -838,6 +839,8 @@ select {
     margin: 5px 4px;
 }
 
+=======
+>>>>>>> c3e5828676609002fb6c7999bfa260df710cfc4b
 /* MOBILE HEADER */
 @media (max-width: 760px) {
     .nav-container {
@@ -859,6 +862,7 @@ select {
 
 .logout-item:hover {
     background: #FFF0F0;
+<<<<<<< HEAD
 }
 
 /* HEADER ACTIONS */
@@ -889,3 +893,6 @@ select {
     background: #DCE8D5;
 }
 
+=======
+}
+>>>>>>> c3e5828676609002fb6c7999bfa260df710cfc4b
