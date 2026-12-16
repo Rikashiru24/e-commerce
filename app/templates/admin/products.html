@@ -1,27 +1,14 @@
-{% extends "layout.html" %}
+        {% extends "layout.html" %} 
 
-{% block title %}Products | E-Commerce Market{% endblock %}
-{% block styles %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% block title %} Products | E-Commerce Market {% endblock %}
+    {% block styles %} 
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"
+    {% endblock %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-{% endblock %}
-{% block body %}
-
-<div class="admin-layout">
-
-    <aside class="admin-sidebar" id="admin-sidebar">
-        <div class="admin-brand">
-            E-Commerce Market.
-            <small class="admin-brand-label">ADMIN DASHBOARD</small>
-        </div>
-
-        <nav class="admin-nav">
-            <a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('admin.product_page') }}" class="active" aria-current="page">Products</a>
-        </nav>
+    {% block body %}
 
         <div class="admin-logout">
             <form action="{{ url_for('auth.logout') }}" method="POST">
@@ -506,17 +493,5 @@
         toggle.addEventListener("click", () => {
             setSidebarOpen(!sidebar.classList.contains("is-open"));
         });
-
-        overlay.addEventListener("click", () => setSidebarOpen(false));
-
-        sidebar.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", () => setSidebarOpen(false));
-        });
-
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") setSidebarOpen(false);
-        });
-    });
-</script>
 
 {% endblock %}
