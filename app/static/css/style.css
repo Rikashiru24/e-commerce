@@ -827,7 +827,6 @@ select {
     background: var(--background);
 }
 
-<<<<<<< HEAD
 .account-dropdown form {
     margin: 0;
     width: 100%;
@@ -839,8 +838,6 @@ select {
     margin: 5px 4px;
 }
 
-=======
->>>>>>> c3e5828676609002fb6c7999bfa260df710cfc4b
 /* MOBILE HEADER */
 @media (max-width: 760px) {
     .nav-container {
@@ -862,7 +859,6 @@ select {
 
 .logout-item:hover {
     background: #FFF0F0;
-<<<<<<< HEAD
 }
 
 /* HEADER ACTIONS */
@@ -893,6 +889,455 @@ select {
     background: #DCE8D5;
 }
 
-=======
+
+/* CUSTOMER PROFILE */
+
+.customer-profile-page {
+    padding-top: 45px;
+    padding-bottom: 65px;
 }
->>>>>>> c3e5828676609002fb6c7999bfa260df710cfc4b
+
+.profile-page-heading {
+    margin-bottom: 30px;
+}
+
+.profile-page-heading h1 {
+    font-size: 32px;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.profile-page-heading p,
+.profile-section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.profile-section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 25px;
+}
+
+.profile-section-heading {
+    margin-bottom: 25px;
+}
+
+.profile-section-heading h2 {
+    font-size: 19px;
+    color: var(--primary);
+    margin-bottom: 7px;
+}
+
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.profile-field input,
+.profile-field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.profile-field input:focus,
+.profile-field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(25, 59, 50, 0.08);
+}
+
+.profile-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+.profile-save-btn,
+.add-address-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: var(--primary);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profile-save-btn:hover,
+.add-address-btn:not(:disabled):hover {
+    background: var(--primary-hover);
+}
+
+
+/* ADD ADDRESS DROPDOWN */
+
+
+/* ADD ADDRESS MODAL TRIGGER */
+
+.address-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.address-heading .add-address-btn {
+    flex-shrink: 0;
+}
+
+/* ADD ADDRESS MODAL FORM */
+
+.address-modal-form {
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--background);
+}
+
+.address-modal-form .profile-form-grid {
+    gap: 18px;
+}
+
+.address-modal-form .profile-save-btn {
+    font-family: inherit;
+}
+
+
+
+@media (max-width: 700px) {
+    .add-address-details {
+        width: 100%;
+    }
+
+    .add-address-form {
+        padding: 16px;
+    }
+}
+
+
+/* CONSISTENT SAVED ADDRESS TYPOGRAPHY */
+
+.saved-address-grid,
+.saved-address-grid * {
+    font-family: 'Inter', sans-serif !important;
+}
+
+.saved-address-card {
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+}
+
+.address-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.address-card-heading h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0;
+}
+
+.default-address-badge {
+    background: #E5F0E6;
+    color: #356347;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.address-information {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.address-information p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.address-information strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.address-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+    margin-top: 18px;
+}
+
+.address-card-actions button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.address-card-actions .delete-address-btn {
+    color: #B34B4B;
+}
+
+.address-card-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.empty-address-state,
+.empty-address-state * {
+    font-family: 'Inter', sans-serif !important;
+}
+
+
+.edit-address-form {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 18px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--background);
+}
+
+.edit-address-form h4 {
+    margin-bottom: 18px;
+    color: var(--primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+}
+
+.edit-address-form .profile-form-grid {
+    margin-bottom: 10px;
+}
+
+.edit-address-form .profile-form-actions {
+    margin-top: 18px;
+}
+
+
+/* EDIT ADDRESS MODAL */
+
+.address-modal {
+    width: min(650px, calc(100% - 32px));
+    max-width: 650px;
+    max-height: 85vh;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+    overflow: auto;
+}
+
+.address-modal::backdrop {
+    background: rgba(15, 30, 25, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.address-modal[open] {
+    animation: addressModalOpen 0.2s ease-out;
+}
+
+@keyframes addressModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.address-modal-content {
+    padding: 28px;
+}
+
+.address-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.address-modal-header h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 7px 0;
+}
+
+.address-modal-header p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.modal-close-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 27px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.edit-address-form .profile-form-grid {
+    gap: 18px;
+}
+
+.address-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.modal-cancel-btn {
+    padding: 12px 18px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-address-btn {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .address-modal-content {
+        padding: 20px;
+    }
+
+    .edit-address-form .profile-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .address-modal-actions {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* CENTER EDIT ADDRESS MODAL */
+
+.address-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+
+    width: min(650px, calc(100% - 32px));
+    max-width: 650px;
+    height: fit-content;
+    max-height: 85vh;
+
+    overflow-y: auto;
+    border: none;
+    border-radius: 12px;
+}
+
+/* KEEP MODAL CENTERED WHEN OPEN */
+
+.address-modal[open] {
+    display: block;
+    animation: addressModalOpen 0.2s ease-out;
+}
+
+@keyframes addressModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .address-modal {
+        width: calc(100% - 28px);
+        max-height: 90vh;
+    }
+}
+
+
+.set-default-address-form {
+    margin: 0;
+}
+
+.set-default-address-btn {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.set-default-address-btn:hover {
+    text-decoration: underline;
+}
