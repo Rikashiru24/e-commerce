@@ -1,0 +1,306 @@
+
+{% extends "base.html" %}
+
+{% block title %}Account Settings | E-Commerce Market{% endblock %}
+
+{% block body %}
+
+<main class="customer-profile-page account-settings-page">
+
+    <div class="profile-page-heading">
+        <div>
+            <span class="eyebrow">MY ACCOUNT</span>
+            <h1>Account Settings</h1>
+            <p>Manage your password and account security.</p>
+        </div>
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="account-settings-flash {{ category }}" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- PASSWORD SETTINGS -->
+
+    <section class="profile-section account-security-section">
+
+        <div class="profile-section-heading">
+
+            <div>
+                <h2>Password & Security</h2>
+                <p>Keep your account secure by using a strong password.</p>
+            </div>
+
+        </div>
+
+
+        <div class="security-information">
+
+            <div class="security-icon">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+
+            <div>
+                <strong>Protect your account</strong>
+                <p>
+                    Change your password regularly and avoid using
+                    passwords that are easy to guess.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- CHANGE PASSWORD FORM -->
+
+        <form
+            action="{{ url_for('account.account_settings') }}"
+            method="POST"
+            class="account-password-form"
+        >
+
+            <div class="settings-form-heading">
+                <h3>Change Password</h3>
+                <p>Enter your current password and choose a new one.</p>
+            </div>
+
+
+            <!-- CURRENT PASSWORD -->
+
+            <div class="profile-field">
+
+                <label for="current_password">
+                    Current Password
+                </label>
+
+                <div class="password-field">
+
+                    <input
+                        type="password"
+                        id="current_password"
+                        name="current_password"
+                        placeholder="Enter your current password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                    >
+
+                        <svg class="eye-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                        <svg class="eye-off-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="m3 3 18 18"/>
+                            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                            <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15.5 15.5 0 0 1-3 3.8"/>
+                            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- NEW PASSWORD -->
+
+            <div class="profile-field">
+
+                <label for="password">
+                    New Password
+                </label>
+
+                <div class="password-field">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="new_password"
+                        placeholder="Enter your new password"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                    >
+
+                        <svg class="eye-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                        <svg class="eye-off-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="m3 3 18 18"/>
+                            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                            <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15.5 15.5 0 0 1-3 3.8"/>
+                            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <small class="password-guidance">
+                    Use at least 8 characters. Maximum of 128 characters.
+                </small>
+
+            </div>
+
+
+            <!-- CONFIRM PASSWORD -->
+
+            <div class="profile-field">
+
+                <label for="confirm_password">
+                    Confirm New Password
+                </label>
+
+                <div class="password-field">
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Re-enter your new password"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                    >
+
+                        <svg class="eye-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                        <svg class="eye-off-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="m3 3 18 18"/>
+                            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                            <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15.5 15.5 0 0 1-3 3.8"/>
+                            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <small
+                    id="password-error"
+                    class="password-error"
+                    hidden
+                >
+                    Passwords do not match.
+                </small>
+
+            </div>
+
+
+            <div class="profile-form-actions">
+
+                <button
+                    type="submit"
+                    class="profile-save-btn"
+                >
+                    Update Password
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+
+{% endblock %}

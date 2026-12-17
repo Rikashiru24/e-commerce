@@ -1,3 +1,4 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:pipenv"
+    "python-envs.defaultEnvManager": "ms-python.python:pipenv",
+    "doki.sticker.path": "C:\\GIF\\zero-two-zerotwo.gif"
 }

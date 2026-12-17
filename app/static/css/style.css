@@ -1341,3 +1341,267 @@ select {
 .set-default-address-btn:hover {
     text-decoration: underline;
 }
+
+
+/* =========================================
+   ACCOUNT SETTINGS
+========================================= */
+
+.account-settings-page {
+    min-height: 65vh;
+}
+
+.account-security-section {
+    max-width: 850px;
+}
+
+.security-information {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    margin-bottom: 30px;
+    background: #F3F7F2;
+    border: 1px solid #E1EADF;
+    border-radius: 9px;
+}
+
+.security-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    background: #E2EDE1;
+    border-radius: 50%;
+}
+
+.security-information strong {
+    display: block;
+    color: var(--primary);
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.security-information p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.settings-form-heading {
+    margin-bottom: 23px;
+}
+
+.settings-form-heading h3 {
+    color: var(--primary);
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.settings-form-heading p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.account-password-form {
+    max-width: 560px;
+}
+
+.account-password-form .profile-field {
+    margin-bottom: 20px;
+}
+
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.password-field input {
+    width: 100%;
+    padding: 12px 48px 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.password-field input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(25, 59, 50, 0.08);
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: #929A94;
+    cursor: pointer;
+}
+
+.password-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+.password-toggle:hover {
+    color: var(--primary);
+}
+
+.password-toggle .eye-off-icon {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .eye-icon {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .eye-off-icon {
+    display: block;
+}
+
+.password-guidance {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.password-error {
+    color: #C0392B;
+    font-size: 11px;
+}
+
+.password-error[hidden] {
+    display: none;
+}
+
+.account-settings-flash {
+    max-width: 850px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.account-settings-flash.success {
+    color: #245B38;
+    background: #E9F5EC;
+    border: 1px solid #C8E5CF;
+}
+
+.account-settings-flash.danger,
+.account-settings-flash.error {
+    color: #9B2C2C;
+    background: #FCEEEE;
+    border: 1px solid #F0CCCC;
+}
+
+.account-settings-flash.info {
+    color: #245B75;
+    background: #EAF4F8;
+    border: 1px solid #C8E2ED;
+}
+
+@media (max-width: 600px) {
+    .account-security-section {
+        padding: 20px;
+    }
+
+    .security-information {
+        align-items: flex-start;
+    }
+
+    .account-password-form {
+        max-width: 100%;
+    }
+}
+
+
+/* =========================================
+   ACCOUNT SETTINGS - CENTERED LAYOUT
+========================================= */
+
+.account-settings-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 45px 24px 60px;
+    box-sizing: border-box;
+}
+
+.account-settings-page .profile-page-heading,
+.account-settings-page .account-settings-flash,
+.account-settings-page .account-security-section {
+    width: 100%;
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.account-settings-page .account-security-section {
+    padding: 28px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    .account-settings-page {
+        padding: 30px 16px 45px;
+    }
+
+    .account-settings-page .account-security-section {
+        padding: 20px;
+    }
+}
+
+/* Slightly shift Account Settings heading to the left */
+
+.account-settings-page .profile-page-heading {
+    position: relative;
+    left: -200px;
+}
+
+@media (max-width: 600px) {
+    .account-settings-page .profile-page-heading {
+        left: 0;
+    }
+}
+
+
+/* =========================================
+   ACCOUNT SETTINGS - COMPACT LAYOUT
+========================================= */
+
+.account-settings-page .account-security-section {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 26px 28px;
+}
+
+.account-settings-page .profile-page-heading {
+    max-width: 720px;
+}
+
+.account-settings-page .account-password-form {
+    max-width: 100%;
+    width: 100%;
+}
+
+.account-settings-page .password-field,
+.account-settings-page .password-field input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+

@@ -34,9 +34,11 @@
             </div>
         </div>
 
-        <form method="POST"
-              action="{{ url_for('shop.customer_profile') }}"
-              class="profile-form">
+        <form
+            method="POST"
+            action="{{ url_for('account.customer_profile') }}"
+            class="profile-form"
+        >
 
             <div class="profile-form-grid">
 
@@ -47,6 +49,7 @@
                         id="first_name"
                         name="first_name"
                         value="{{ user.first_name }}"
+                        maxlength="100"
                         required
                     >
                 </div>
@@ -58,6 +61,7 @@
                         id="middle_name"
                         name="middle_name"
                         value="{{ user.middle_name or '' }}"
+                        maxlength="100"
                     >
                 </div>
 
@@ -68,62 +72,62 @@
                         id="last_name"
                         name="last_name"
                         value="{{ user.last_name }}"
+                        maxlength="100"
                         required
                     >
                 </div>
 
-                
-            <div class="profile-field">
-                <label for="suffix">Suffix</label>
+                <div class="profile-field">
+                    <label for="suffix">Suffix</label>
 
-                <select id="suffix" name="suffix">
+                    <select id="suffix" name="suffix">
 
-                    <option value=""
-                        {% if not user.suffix %}selected{% endif %}>
-                        None
-                    </option>
+                        <option value=""
+                            {% if not user.suffix %}selected{% endif %}>
+                            None
+                        </option>
 
-                    <option value="Jr."
-                        {% if user.suffix == 'Jr.' %}selected{% endif %}>
-                        Jr.
-                    </option>
+                        <option value="Jr."
+                            {% if user.suffix == 'Jr.' %}selected{% endif %}>
+                            Jr.
+                        </option>
 
-                    <option value="Sr."
-                        {% if user.suffix == 'Sr.' %}selected{% endif %}>
-                        Sr.
-                    </option>
+                        <option value="Sr."
+                            {% if user.suffix == 'Sr.' %}selected{% endif %}>
+                            Sr.
+                        </option>
 
-                    <option value="I"
-                        {% if user.suffix == 'I' %}selected{% endif %}>
-                        I
-                    </option>
+                        <option value="I"
+                            {% if user.suffix == 'I' %}selected{% endif %}>
+                            I
+                        </option>
 
-                    <option value="II"
-                        {% if user.suffix == 'II' %}selected{% endif %}>
-                        II
-                    </option>
+                        <option value="II"
+                            {% if user.suffix == 'II' %}selected{% endif %}>
+                            II
+                        </option>
 
-                    <option value="III"
-                        {% if user.suffix == 'III' %}selected{% endif %}>
-                        III
-                    </option>
+                        <option value="III"
+                            {% if user.suffix == 'III' %}selected{% endif %}>
+                            III
+                        </option>
 
-                    <option value="IV"
-                        {% if user.suffix == 'IV' %}selected{% endif %}>
-                        IV
-                    </option>
+                        <option value="IV"
+                            {% if user.suffix == 'IV' %}selected{% endif %}>
+                            IV
+                        </option>
 
-                    <option value="V"
-                        {% if user.suffix == 'V' %}selected{% endif %}>
-                        V
-                    </option>
+                        <option value="V"
+                            {% if user.suffix == 'V' %}selected{% endif %}>
+                            V
+                        </option>
 
-                </select>
-            </div>
-
+                    </select>
+                </div>
 
                 <div class="profile-field">
                     <label for="gender">Gender</label>
+
                     <select id="gender" name="gender" required>
 
                         <option value="Male"
@@ -146,6 +150,7 @@
                         id="email"
                         name="email"
                         value="{{ user.email }}"
+                        maxlength="120"
                         required
                     >
                 </div>
@@ -157,6 +162,7 @@
                         id="phone"
                         name="phone"
                         value="{{ user.phone or '' }}"
+                        maxlength="20"
                     >
                 </div>
 
@@ -173,322 +179,163 @@
     </section>
 
 
-    
-<!-- SAVED DELIVERY ADDRESSES -->
+    <!-- SAVED DELIVERY ADDRESSES -->
 
-<section class="profile-section address-section">
+    <section class="profile-section address-section">
 
-    <div class="profile-section-heading address-heading">
+        <div class="profile-section-heading address-heading">
 
-        <div>
-            <h2>Saved Delivery Addresses</h2>
-            <p>Manage the addresses where you want your orders delivered.</p>
-        </div>
-
-        <button
-            type="button"
-            class="add-address-btn"
-            onclick="document.getElementById('add-address-modal').showModal()"
-        >
-            + Add Address
-        </button>
-
-    </div>
-
-    <!-- ADD ADDRESS MODAL -->
-
-    <dialog id="add-address-modal" class="address-modal">
-
-        <div class="address-modal-content">
-
-            <div class="address-modal-header">
-                <div>
-                    <span class="eyebrow">ADDRESS MANAGEMENT</span>
-                    <h2>Add Delivery Address</h2>
-                    <p>Save a new address for your future orders.</p>
-                </div>
-
-                <button
-                    type="button"
-                    class="modal-close-btn"
-                    onclick="this.closest('dialog').close()"
-                    aria-label="Close"
-                >
-                    &times;
-                </button>
+            <div>
+                <h2>Saved Delivery Addresses</h2>
+                <p>Manage the addresses where you want your orders delivered.</p>
             </div>
 
-            <form
-                action="{{ url_for('shop.add_customer_address') }}"
-                method="POST"
-                class="address-modal-form"
+            <button
+                type="button"
+                class="add-address-btn"
+                onclick="document.getElementById('add-address-modal').showModal()"
             >
-
-                <div class="profile-form-grid">
-
-                    <div class="profile-field">
-                        <label for="new_recipient_name">Recipient Name</label>
-                        <input type="text" id="new_recipient_name"
-                               name="recipient_name" maxlength="100" required>
-                    </div>
-
-                    <div class="profile-field">
-                        <label for="new_address_phone">Phone Number</label>
-                        <input type="tel" id="new_address_phone"
-                               name="phone" maxlength="20" required>
-                    </div>
-
-                    <div class="profile-field">
-                        <label for="new_street_address">Street Address</label>
-                        <input type="text" id="new_street_address"
-                               name="street_address" maxlength="255" required>
-                    </div>
-
-                    <div class="profile-field">
-                        <label for="new_city">City / Municipality</label>
-                        <input type="text" id="new_city"
-                               name="city" maxlength="100" required>
-                    </div>
-
-                    <div class="profile-field">
-                        <label for="new_province">Province</label>
-                        <input type="text" id="new_province"
-                               name="province" maxlength="100" required>
-                    </div>
-
-                    <div class="profile-field">
-                        <label for="new_postal_code">Postal Code</label>
-                        <input type="text" id="new_postal_code"
-                               name="postal_code" maxlength="20" required>
-                    </div>
-
-                </div>
-
-                <div class="address-modal-actions">
-
-                    <button type="button"
-                            class="modal-cancel-btn"
-                            onclick="this.closest('dialog').close()">
-                        Cancel
-                    </button>
-
-                    <button type="submit" class="profile-save-btn">
-                        Save Address
-                    </button>
-
-                </div>
-
-            </form>
+                + Add Address
+            </button>
 
         </div>
 
-    </dialog>
 
+        <!-- ADD ADDRESS MODAL -->
 
-    <!-- SAVED ADDRESS CARDS -->
+        <dialog id="add-address-modal" class="address-modal">
 
-    <div class="saved-address-grid">
+            <div class="address-modal-content">
 
-        {% for address in user.addresses %}
+                <div class="address-modal-header">
 
-            <article class="saved-address-card">
-
-                <div class="address-card-heading">
-
-                    <h3>{{ address.recipient_name }}</h3>
-
-                    {% if address.is_default %}
-                        <span class="default-address-badge">
-                            Default Address
-                        </span>
-                    {% endif %}
-
-                </div>
-
-                <div class="address-information">
-
-                    <p><strong>Phone:</strong> {{ address.phone }}</p>
-                    <p><strong>Street:</strong> {{ address.street_address }}</p>
-                    <p><strong>City:</strong> {{ address.city }}</p>
-                    <p><strong>Province:</strong> {{ address.province }}</p>
-                    <p><strong>Postal Code:</strong> {{ address.postal_code }}</p>
-
-                </div>
-
-                <div class="address-card-actions">
-
-                    <!-- EDIT BUTTON -->
+                    <div>
+                        <span class="eyebrow">ADDRESS MANAGEMENT</span>
+                        <h2>Add Delivery Address</h2>
+                        <p>Save a new address for your future orders.</p>
+                    </div>
 
                     <button
                         type="button"
-                        class="edit-address-btn"
-                        onclick="document.getElementById('edit-address-modal-{{ address.id }}').showModal()"
+                        class="modal-close-btn"
+                        onclick="this.closest('dialog').close()"
+                        aria-label="Close"
                     >
-                        Edit
+                        &times;
                     </button>
 
-                    <!-- DELETE BUTTON -->
-
-                    <button
-                        type="button"
-                        class="delete-address-btn"
-                        onclick="document.getElementById('delete-address-modal-{{ address.id }}').showModal()"
-                    >
-                        Delete
-                    </button>
-
-                  
-            {% if not address.is_default %}
+                </div>
 
                 <form
-                    action="{{ url_for('shop.set_default_customer_address', address_id=address.id) }}"
+                    action="{{ url_for('account.add_customer_address') }}"
                     method="POST"
-                    class="set-default-address-form"
+                    class="address-modal-form"
                 >
-                    <button type="submit" class="set-default-address-btn">
-                        Set as Default
-                    </button>
-                </form>
 
-            {% endif %}
+                    <div class="profile-form-grid">
 
-
-                </div>
-
-            </article>
-
-
-            <!-- EDIT ADDRESS MODAL -->
-
-            <dialog
-                id="edit-address-modal-{{ address.id }}"
-                class="address-modal"
-            >
-
-                <div class="address-modal-content">
-
-                    <div class="address-modal-header">
-
-                        <div>
-                            <span class="eyebrow">ADDRESS MANAGEMENT</span>
-                            <h2>Edit Delivery Address</h2>
-                            <p>Update your saved delivery information.</p>
+                        <div class="profile-field">
+                            <label for="new_recipient_name">Recipient Name</label>
+                            <input
+                                type="text"
+                                id="new_recipient_name"
+                                name="recipient_name"
+                                maxlength="100"
+                                required
+                            >
                         </div>
+
+                        <div class="profile-field">
+                            <label for="new_address_phone">Phone Number</label>
+                            <input
+                                type="tel"
+                                id="new_address_phone"
+                                name="phone"
+                                maxlength="20"
+                                required
+                            >
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="new_street_address">Street Address</label>
+                            <input
+                                type="text"
+                                id="new_street_address"
+                                name="street_address"
+                                maxlength="255"
+                                required
+                            >
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="new_city">City / Municipality</label>
+                            <input
+                                type="text"
+                                id="new_city"
+                                name="city"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="new_province">Province</label>
+                            <input
+                                type="text"
+                                id="new_province"
+                                name="province"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="new_postal_code">Postal Code</label>
+                            <input
+                                type="text"
+                                id="new_postal_code"
+                                name="postal_code"
+                                maxlength="20"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="address-modal-actions">
 
                         <button
                             type="button"
-                            class="modal-close-btn"
+                            class="modal-cancel-btn"
                             onclick="this.closest('dialog').close()"
-                            aria-label="Close"
                         >
-                            &times;
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="profile-save-btn">
+                            Save Address
                         </button>
 
                     </div>
 
-                    <form
-                        action="{{ url_for('shop.edit_customer_address', address_id=address.id) }}"
-                        method="POST"
-                        class="edit-address-form"
-                    >
+                </form>
 
-                        <div class="profile-form-grid">
+            </div>
 
-                            <div class="profile-field">
-                                <label>Recipient Name</label>
-                                <input type="text" name="recipient_name"
-                                       value="{{ address.recipient_name }}"
-                                       maxlength="100" required>
-                            </div>
-
-                            <div class="profile-field">
-                                <label>Phone Number</label>
-                                <input type="tel" name="phone"
-                                       value="{{ address.phone }}"
-                                       maxlength="20" required>
-                            </div>
-
-                            <div class="profile-field">
-                                <label>Street Address</label>
-                                <input type="text" name="street_address"
-                                       value="{{ address.street_address }}"
-                                       maxlength="255" required>
-                            </div>
-
-                            <div class="profile-field">
-                                <label>City / Municipality</label>
-                                <input type="text" name="city"
-                                       value="{{ address.city }}"
-                                       maxlength="100" required>
-                            </div>
-
-                            <div class="profile-field">
-                                <label>Province</label>
-                                <input type="text" name="province"
-                                       value="{{ address.province }}"
-                                       maxlength="100" required>
-                            </div>
-
-                            <div class="profile-field">
-                                <label>Postal Code</label>
-                                <input type="text" name="postal_code"
-                                       value="{{ address.postal_code }}"
-                                       maxlength="20" required>
-                            </div>
-
-                        </div>
-
-                        <div class="address-modal-actions">
-
-                            <button
-                                type="button"
-                                class="modal-cancel-btn"
-                                onclick="this.closest('dialog').close()"
-                            >
-                                Cancel
-                            </button>
-
-                            <button type="submit" class="profile-save-btn">
-                                Save Changes
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-            </dialog>
+        </dialog>
 
 
-            <!-- DELETE CONFIRMATION MODAL -->
+        <!-- SAVED ADDRESS CARDS -->
 
-            <dialog
-                id="delete-address-modal-{{ address.id }}"
-                class="address-modal delete-address-modal"
-            >
+        <div class="saved-address-grid">
 
-                <div class="address-modal-content">
+            {% for address in user.addresses %}
 
-                    <div class="delete-modal-icon">
-                        <span>!</span>
-                    </div>
+                <article class="saved-address-card">
 
-                    <div class="delete-modal-heading">
-                        <h2>Delete Address?</h2>
-                        <p>
-                            Are you sure you want to delete this saved
-                            delivery address? This action cannot be undone.
-                        </p>
-                    </div>
+                    <div class="address-card-heading">
 
-                    <div class="delete-address-preview">
-
-                        <strong>{{ address.recipient_name }}</strong>
-
-                        <p>{{ address.street_address }}</p>
-                        <p>{{ address.city }}, {{ address.province }}</p>
-                        <p>{{ address.postal_code }}</p>
+                        <h3>{{ address.recipient_name }}</h3>
 
                         {% if address.is_default %}
                             <span class="default-address-badge">
@@ -498,49 +345,295 @@
 
                     </div>
 
-                    <form
-                        action="{{ url_for('shop.delete_customer_address', address_id=address.id) }}"
-                        method="POST"
-                    >
+                    <div class="address-information">
 
-                        <div class="address-modal-actions">
+                        <p>
+                            <strong>Phone:</strong> {{ address.phone }}
+                        </p>
+
+                        <p>
+                            <strong>Street:</strong> {{ address.street_address }}
+                        </p>
+
+                        <p>
+                            <strong>City:</strong> {{ address.city }}
+                        </p>
+
+                        <p>
+                            <strong>Province:</strong> {{ address.province }}
+                        </p>
+
+                        <p>
+                            <strong>Postal Code:</strong> {{ address.postal_code }}
+                        </p>
+
+                    </div>
+
+                    <div class="address-card-actions">
+
+                        <!-- EDIT BUTTON -->
+
+                        <button
+                            type="button"
+                            class="edit-address-btn"
+                            onclick="document.getElementById('edit-address-modal-{{ address.id }}').showModal()"
+                        >
+                            Edit
+                        </button>
+
+
+                        <!-- DELETE BUTTON -->
+
+                        <button
+                            type="button"
+                            class="delete-address-btn"
+                            onclick="document.getElementById('delete-address-modal-{{ address.id }}').showModal()"
+                        >
+                            Delete
+                        </button>
+
+
+                        <!-- SET AS DEFAULT -->
+
+                        {% if not address.is_default %}
+
+                            <form
+                                action="{{ url_for('account.set_default_customer_address', address_id=address.id) }}"
+                                method="POST"
+                                class="set-default-address-form"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="set-default-address-btn"
+                                >
+                                    Set as Default
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+
+                <!-- EDIT ADDRESS MODAL -->
+
+                <dialog
+                    id="edit-address-modal-{{ address.id }}"
+                    class="address-modal"
+                >
+
+                    <div class="address-modal-content">
+
+                        <div class="address-modal-header">
+
+                            <div>
+                                <span class="eyebrow">ADDRESS MANAGEMENT</span>
+                                <h2>Edit Delivery Address</h2>
+                                <p>Update your saved delivery information.</p>
+                            </div>
 
                             <button
                                 type="button"
-                                class="modal-cancel-btn"
+                                class="modal-close-btn"
                                 onclick="this.closest('dialog').close()"
+                                aria-label="Close"
                             >
-                                Keep Address
-                            </button>
-
-                            <button type="submit" class="confirm-delete-btn">
-                                Yes, Delete
+                                &times;
                             </button>
 
                         </div>
 
-                    </form>
+                        <form
+                            action="{{ url_for('account.edit_customer_address', address_id=address.id) }}"
+                            method="POST"
+                            class="edit-address-form"
+                        >
+
+                            <div class="profile-form-grid">
+
+                                <div class="profile-field">
+                                    <label>Recipient Name</label>
+                                    <input
+                                        type="text"
+                                        name="recipient_name"
+                                        value="{{ address.recipient_name }}"
+                                        maxlength="100"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="profile-field">
+                                    <label>Phone Number</label>
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        value="{{ address.phone }}"
+                                        maxlength="20"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="profile-field">
+                                    <label>Street Address</label>
+                                    <input
+                                        type="text"
+                                        name="street_address"
+                                        value="{{ address.street_address }}"
+                                        maxlength="255"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="profile-field">
+                                    <label>City / Municipality</label>
+                                    <input
+                                        type="text"
+                                        name="city"
+                                        value="{{ address.city }}"
+                                        maxlength="100"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="profile-field">
+                                    <label>Province</label>
+                                    <input
+                                        type="text"
+                                        name="province"
+                                        value="{{ address.province }}"
+                                        maxlength="100"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="profile-field">
+                                    <label>Postal Code</label>
+                                    <input
+                                        type="text"
+                                        name="postal_code"
+                                        value="{{ address.postal_code }}"
+                                        maxlength="20"
+                                        required
+                                    >
+                                </div>
+
+                            </div>
+
+                            <div class="address-modal-actions">
+
+                                <button
+                                    type="button"
+                                    class="modal-cancel-btn"
+                                    onclick="this.closest('dialog').close()"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button type="submit" class="profile-save-btn">
+                                    Save Changes
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </dialog>
+
+
+                <!-- DELETE CONFIRMATION MODAL -->
+
+                <dialog
+                    id="delete-address-modal-{{ address.id }}"
+                    class="address-modal delete-address-modal"
+                >
+
+                    <div class="address-modal-content">
+
+                        <div class="delete-modal-icon">
+                            <span>!</span>
+                        </div>
+
+                        <div class="delete-modal-heading">
+
+                            <h2>Delete Address?</h2>
+
+                            <p>
+                                Are you sure you want to delete this saved
+                                delivery address? This action cannot be undone.
+                            </p>
+
+                        </div>
+
+                        <div class="delete-address-preview">
+
+                            <strong>{{ address.recipient_name }}</strong>
+
+                            <p>{{ address.street_address }}</p>
+                            <p>{{ address.city }}, {{ address.province }}</p>
+                            <p>{{ address.postal_code }}</p>
+
+                            {% if address.is_default %}
+                                <span class="default-address-badge">
+                                    Default Address
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <form
+                            action="{{ url_for('account.delete_customer_address', address_id=address.id) }}"
+                            method="POST"
+                        >
+
+                            <div class="address-modal-actions">
+
+                                <button
+                                    type="button"
+                                    class="modal-cancel-btn"
+                                    onclick="this.closest('dialog').close()"
+                                >
+                                    Keep Address
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    class="confirm-delete-btn"
+                                >
+                                    Yes, Delete
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </dialog>
+
+            {% else %}
+
+                <div class="empty-address-state">
+
+                    <h3>No saved addresses yet</h3>
+
+                    <p>
+                        Add a delivery address to make your future
+                        checkouts easier.
+                    </p>
 
                 </div>
 
-            </dialog>
+            {% endfor %}
 
-        {% else %}
+        </div>
 
-            <div class="empty-address-state">
-                <h3>No saved addresses yet</h3>
-                <p>
-                    Add a delivery address to make your future
-                    checkouts easier.
-                </p>
-            </div>
-
-        {% endfor %}
-
-    </div>
-
-</section>
-
+    </section>
 
 </main>
 
