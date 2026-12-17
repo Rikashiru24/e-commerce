@@ -1,8 +1,6 @@
 from flask import render_template
 from app.admin import admin_bp
 from utils.decorators import admin_required
-
-
 from flask import request, render_template, redirect, url_for, flash
 from app.models import Category, Product
 import uuid
@@ -11,6 +9,11 @@ from botocore.exceptions import BotoCoreError, ClientError
 from werkzeug.utils import secure_filename
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import func
+from sqlalchemy.orm import selectinload
+from sqlalchemy import desc, func
+from decimal import Decimal
+from datetime import datetime, time, timezone
+from sqlalchemy.orm import joinedload
 from app import db
 import os
 from app.models import (
@@ -214,13 +217,6 @@ def product_page(payload):
 @admin_required
 def orders_page(payload):
     return render_template("admin/orders.html")
-
-
-@admin_bp.route("/reports", methods=["GET"])
-@admin_required
-def reports_page(payload):
-    return render_template("admin/reports.html")
-
      
 
 @admin_bp.route("/create-products", methods=["POST"])
@@ -336,8 +332,6 @@ def update_product(payload, product_id):
         flash(f"Error: {str(db_err)}", "error")
 
 
-
-    
 @admin_bp.route("/delete-product", methods=["POST"])
 @admin_required
 def delete_product(payload):
@@ -381,4 +375,185 @@ def delete_product(payload):
 
         return redirect(url_for("admin.product_page"))
             
-            
+
+@admin_bp.route("/sale/reports", methods=["GET"])
+@admin_required
+def sale_reports(payload):
+    # Optional filters via query string: ?start_date=2026-12-01&end_date=2026-12-16&status=Delivered
+    start_date_str = (request.args.get("start_date") or "").strip()
+    end_date_str = (request.args.get("end_date") or "").strip()
+    status_filter = (request.args.get("status") or "").strip()
+
+    filters = []
+
+    if start_date_str:
+        try:
+            start_dt = datetime.combine(
+                datetime.strptime(start_date_str, "%Y-%m-%d").date(),
+                time.min,
+                tzinfo=timezone.utc,
+            )
+            filters.append(Order.created_at >= start_dt)
+        except ValueError:
+            start_date_str = ""
+
+    if end_date_str:
+        try:
+            end_dt = datetime.combine(
+                datetime.strptime(end_date_str, "%Y-%m-%d").date(),
+                time.max,
+                tzinfo=timezone.utc,
+            )
+            filters.append(Order.created_at <= end_dt)
+        except ValueError:
+            end_date_str = ""
+
+    valid_statuses = {s.value: s for s in OrderStatus}
+    if status_filter in valid_statuses:
+        filters.append(Order.order_status == valid_statuses[status_filter])
+    else:
+        status_filter = ""
+
+    # 1. KPI Summary Metrics (excluding Cancelled orders from revenue)
+    active_order_filters = [*filters, Order.order_status != OrderStatus.CANCELLED]
+
+    total_revenue = (
+        db.session.query(func.coalesce(func.sum(Order.total_amount), Decimal("0.00")))
+        .filter(*active_order_filters)
+        .scalar()
+    )
+
+    collected_revenue = (
+        db.session.query(func.coalesce(func.sum(Order.total_amount), Decimal("0.00")))
+        .filter(
+            *active_order_filters,
+            Order.payment_status == PaymentStatus.COLLECTED,
+        )
+        .scalar()
+    )
+
+    pending_collection = (
+        db.session.query(func.coalesce(func.sum(Order.total_amount), Decimal("0.00")))
+        .filter(
+            *active_order_filters,
+            Order.payment_status == PaymentStatus.PENDING_COLLECTION,
+        )
+        .scalar()
+    )
+
+    total_orders = (
+        db.session.query(func.count(Order.id))
+        .filter(*active_order_filters)
+        .scalar()
+    )
+
+    cancelled_orders = (
+        db.session.query(func.count(Order.id))
+        .filter(*filters, Order.order_status == OrderStatus.CANCELLED)
+        .scalar()
+    )
+
+    avg_order_value = (
+        (total_revenue / total_orders) if total_orders > 0 else Decimal("0.00")
+    )
+
+    # 2. Top-Selling Products (by units sold & revenue)
+    top_products = (
+        db.session.query(
+            Product.id.label("product_id"),
+            Product.name.label("product_name"),
+            Product.image_filename.label("image_filename"),
+            Category.name.label("category_name"),
+            func.coalesce(func.sum(OrderItem.quantity), 0).label("units_sold"),
+            func.coalesce(
+                func.sum(OrderItem.quantity * OrderItem.price_at_purchase),
+                Decimal("0.00"),
+            ).label("revenue"),
+        )
+        .join(OrderItem, OrderItem.product_id == Product.id)
+        .join(Order, Order.id == OrderItem.order_id)
+        .outerjoin(Category, Category.id == Product.category_id)
+        .filter(*active_order_filters)
+        .group_by(Product.id, Product.name, Product.image_filename, Category.name)
+        .order_by(desc("revenue"))
+        .limit(10)
+        .all()
+    )
+
+    # 3. Sales Breakdown by Category
+    category_sales = (
+        db.session.query(
+            Category.id.label("category_id"),
+            Category.name.label("category_name"),
+            func.coalesce(func.sum(OrderItem.quantity), 0).label("units_sold"),
+            func.coalesce(
+                func.sum(OrderItem.quantity * OrderItem.price_at_purchase),
+                Decimal("0.00"),
+            ).label("revenue"),
+        )
+        .join(Product, Product.category_id == Category.id)
+        .join(OrderItem, OrderItem.product_id == Product.id)
+        .join(Order, Order.id == OrderItem.order_id)
+        .filter(*active_order_filters)
+        .group_by(Category.id, Category.name)
+        .order_by(desc("revenue"))
+        .all()
+    )
+
+    # 4. Daily Sales Trend
+    daily_sales = (
+        db.session.query(
+            func.date(Order.created_at).label("sale_date"),
+            func.count(Order.id).label("order_count"),
+            func.coalesce(func.sum(Order.total_amount), Decimal("0.00")).label("revenue"),
+        )
+        .filter(*active_order_filters)
+        .group_by(func.date(Order.created_at))
+        .order_by(func.date(Order.created_at).asc())
+        .all()
+    )
+
+    # 5. Order Status Breakdown
+    status_breakdown = (
+        db.session.query(
+            Order.order_status.label("status"),
+            func.count(Order.id).label("count"),
+            func.coalesce(func.sum(Order.total_amount), Decimal("0.00")).label("total"),
+        )
+        .filter(*filters)
+        .group_by(Order.order_status)
+        .all()
+    )
+
+    # 6. Recent Orders Table
+    recent_orders = (
+        Order.query.options(
+            joinedload(Order.user),
+            joinedload(Order.items).joinedload(OrderItem.product),
+        )
+        .filter(*filters)
+        .order_by(Order.created_at.desc())
+        .limit(20)
+        .all()
+    )
+
+    return render_template(
+        "admin/sales.html",
+        total_revenue=total_revenue,
+        collected_revenue=collected_revenue,
+        pending_collection=pending_collection,
+        total_orders=total_orders,
+        cancelled_orders=cancelled_orders,
+        avg_order_value=avg_order_value,
+        top_products=top_products,
+        category_sales=category_sales,
+        daily_sales=daily_sales,
+        status_breakdown=status_breakdown,
+        recent_orders=recent_orders,
+        order_statuses=[s.value for s in OrderStatus],
+        filters={
+            "start_date": start_date_str,
+            "end_date": end_date_str,
+            "status": status_filter,
+        },
+    )
