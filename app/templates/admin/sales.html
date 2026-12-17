@@ -149,7 +149,7 @@
                         <strong>₱{{ "{:,.2f}".format(cat.revenue) }} ({{ "%.1f"|format(share) }}%)</strong>
                     </div>
                     <div class="inventory-progress">
-                        <div class="inventory-progress-fill available" style="width: {{ share }}%;"></div>
+                        <div class="inventory-progress-fill available" style="--w: {{ share }}%;"></div>
                     </div>
                 </div>
                 {% endfor %}
