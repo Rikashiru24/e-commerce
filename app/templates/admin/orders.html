@@ -27,24 +27,292 @@
     {% endfor %}
 {% endwith %}
 
+
+{% if selected_order %}
+
+<section class="admin-panel order-details-panel">
+
+    <div class="product-table-heading">
+        <div>
+            <span class="admin-eyebrow">ORDER INFORMATION</span>
+            <h2>Order #{{ selected_order.id }}</h2>
+            <p>Complete customer order information.</p>
+        </div>
+
+        <a href="{{ url_for('admin.orders_page') }}" class="action-button">
+            Back to Orders
+        </a>
+    </div>
+
+    <div class="order-details-grid">
+
+        <div class="order-detail-card">
+            <h3>Customer Information</h3>
+
+            <p>
+                <strong>Name:</strong>
+                {{ selected_order.user.first_name }}
+                {{ selected_order.user.last_name }}
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                {{ selected_order.user.email }}
+            </p>
+
+            <p>
+                <strong>Phone:</strong>
+                {{ selected_order.user.phone or 'Not provided' }}
+            </p>
+        </div>
+
+        <div class="order-detail-card">
+            <h3>Delivery Information</h3>
+
+            <p>
+                {{ selected_order.shipping_address }}
+            </p>
+        </div>
+
+        <div class="order-detail-card">
+            <h3>Order Information</h3>
+
+            <p>
+                <strong>Order Date:</strong>
+                {{ selected_order.created_at.strftime('%b %d, %Y %I:%M %p') if selected_order.created_at else 'N/A' }}
+            </p>
+
+            <p>
+                <strong>Order Status:</strong>
+                {{ selected_order.order_status.value }}
+            </p>
+
+            <p>
+                <strong>Payment Method:</strong>
+                Cash on Delivery
+            </p>
+
+            <p>
+                <strong>Payment Status:</strong>
+                {{ selected_order.payment_status.value }}
+            </p>
+        </div>
+
+    </div>
+
+    <div class="order-detail-card order-items-panel">
+
+        <h3>Purchased Products</h3>
+
+        <div class="table-responsive">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in selected_order.items %}
+
+                    <tr>
+                        <td>
+                            {{ item.product.name if item.product else 'Product unavailable' }}
+                        </td>
+
+                        <td>
+                            ₱{{ "{:,.2f}".format(item.price_at_purchase|float) }}
+                        </td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>
+                            ₱{{ "{:,.2f}".format((item.price_at_purchase * item.quantity)|float) }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th colspan="3">Total Amount</th>
+                        <th>
+                            ₱{{ "{:,.2f}".format(selected_order.total_amount|float) }}
+                        </th>
+                    </tr>
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
 <section class="order-management">
 
-    <div class="product-toolbar">
-        <div class="product-intro">
-            <span class="admin-eyebrow">STORE MANAGEMENT</span>
-            <h2>Customer Orders</h2>
-            <p>View customer purchases, order details, and payment information.</p>
-        </div>
-    </div>
+    
+            <div class="product-toolbar">
+                <div class="product-intro">
+                    <span class="admin-eyebrow">STORE MANAGEMENT</span>
+                    <h2>Customer Orders</h2>
+                    <p>View customer purchases, order details, and payment information.</p>
+                </div>
+
+                <form method="GET"
+                    action="{{ url_for('admin.orders_page') }}"
+                    class="order-filter-form">
+
+                    <div class="order-search">
+                        <input
+                            type="text"
+                            name="q"
+                            placeholder="Search order ID, customer name or email..."
+                            value="{{ search or '' }}"
+                        >
+
+                        <button type="submit" class="action-button">
+                            Search
+                        </button>
+                    </div>
+
+                    <div class="order-status-filter">
+
+                        <select name="status">
+                            <option value="">All Order Statuses</option>
+
+                            <option value="PENDING"
+                                {% if selected_status == 'PENDING' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="CONFIRMED"
+                                {% if selected_status == 'CONFIRMED' %}selected{% endif %}>
+                                Confirmed
+                            </option>
+
+                            <option value="SHIPPED"
+                                {% if selected_status == 'SHIPPED' %}selected{% endif %}>
+                                Shipped
+                            </option>
+
+                            <option value="DELIVERED"
+                                {% if selected_status == 'DELIVERED' %}selected{% endif %}>
+                                Delivered
+                            </option>
+
+                            <option value="CANCELLED"
+                                {% if selected_status == 'CANCELLED' %}selected{% endif %}>
+                                Cancelled
+                            </option>
+                        </select>
+
+                        <button type="submit" class="action-button">
+                            Filter
+                        </button>
+
+                        <a href="{{ url_for('admin.orders_page') }}"
+                        class="action-button">
+                            Reset
+                        </a>
+
+                    </div>
+
+                </form>
+            </div>
+
 
     <div class="product-summary">
         <div class="product-summary-card">
             <span>Total Orders</span>
-            <strong>{{ orders|length }}</strong>
+            <strong>{{ pagination.total }}</strong>
         </div>
     </div>
 
     <div class="admin-panel product-table-panel">
+
+
+{% if pagination.pages > 1 %}
+
+<div class="orders-pagination">
+
+    <div class="pagination-info">
+        Showing
+        {{ (pagination.page - 1) * pagination.per_page + 1 }}
+        -
+        {{ [pagination.page * pagination.per_page, pagination.total]|min }}
+        of {{ pagination.total }} orders
+    </div>
+
+    <div class="pagination-controls">
+
+        {% if pagination.has_prev %}
+            <a href="{{ url_for('admin.orders_page',
+                page=pagination.prev_num,
+                q=search,
+                status=selected_status) }}"
+                class="pagination-button">
+                Previous
+            </a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages(
+            left_edge=1,
+            right_edge=1,
+            left_current=2,
+            right_current=2
+        ) %}
+
+            {% if page_num %}
+
+                {% if page_num == pagination.page %}
+                    <span class="pagination-button active">
+                        {{ page_num }}
+                    </span>
+                {% else %}
+                    <a href="{{ url_for('admin.orders_page',
+                        page=page_num,
+                        q=search,
+                        status=selected_status) }}"
+                        class="pagination-button">
+                        {{ page_num }}
+                    </a>
+                {% endif %}
+
+                    {% else %}
+                        <span class="pagination-ellipsis">...</span>
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('admin.orders_page',
+                        page=pagination.next_num,
+                        q=search,
+                        status=selected_status) }}"
+                        class="pagination-button">
+                        Next
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
 
         <div class="product-table-heading">
             <div>
@@ -132,6 +400,13 @@
 
                             <td>
                                 {% if order.order_status.name not in ['DELIVERED', 'CANCELLED'] %}
+
+                                <a
+                                    href="{{ url_for('admin.order_details', order_id=order.id) }}"
+                                    class="action-button"
+                                >
+                                    View Details
+                                </a>
 
                                     <form
                                         action="{{ url_for('admin.update_order_status', order_id=order.id) }}"

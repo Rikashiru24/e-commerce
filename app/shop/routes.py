@@ -7,6 +7,17 @@ from sqlalchemy import or_, func
 from app.extensions import db
 import math
 
+from decimal import Decimal
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.models import (
+    Address,
+    CartItem,
+    Order,
+    OrderItem,
+    OrderStatus,
+    PaymentStatus
+)
 
 @shop_bp.route("/customer-profile", methods=["GET"])
 @token_required

@@ -10,7 +10,7 @@ import boto3
 from botocore.exceptions import BotoCoreError, ClientError
 from werkzeug.utils import secure_filename
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import func
+from sqlalchemy import func, update, or_
 from sqlalchemy.orm import selectinload
 from app import db
 import os
@@ -22,6 +22,7 @@ from app.models import (
     OrderItem,
     OrderStatus,
     PaymentStatus,
+    User,
 )
 
 s3 = boto3.client(
@@ -210,35 +211,105 @@ def product_page(payload):
         out_of_stock=out_of_stock,
         category_count=category_count
     )
-    
+
 @admin_bp.route("/orders", methods=["GET"])
 @admin_required
 def orders_page(payload):
 
-    orders = db.session.execute(
+    search = request.args.get("q", "").strip()
+    selected_status = request.args.get("status", "").strip()
+
+    query = (
+        db.select(Order)
+        .join(User, Order.user_id == User.id)
+        .options(
+            selectinload(Order.user),
+            selectinload(Order.items).selectinload(OrderItem.product)
+        )
+    )
+
+    if search:
+        pattern = f"%{search}%"
+
+        search_conditions = [
+            User.first_name.ilike(pattern),
+            User.last_name.ilike(pattern),
+            User.email.ilike(pattern)
+        ]
+
+        if search.isdigit():
+            search_conditions.append(Order.id == int(search))
+
+        query = query.where(or_(*search_conditions))
+
+    if selected_status:
+        try:
+            status = OrderStatus[selected_status]
+            query = query.where(Order.order_status == status)
+        except KeyError:
+            selected_status = ""
+
+    page = request.args.get("page", 1, type=int)
+
+    pagination = db.paginate(
+        query.order_by(Order.created_at.desc()),
+        page=page,
+        per_page=10,
+        error_out=False
+    )
+
+    return render_template(
+        "admin/orders.html",
+        orders=pagination.items,
+        search=search,
+        selected_status=selected_status,
+        pagination=pagination
+    )
+
+
+
+@admin_bp.route("/orders/<int:order_id>", methods=["GET"])
+@admin_required
+def order_details(payload, order_id):
+
+    order = db.session.execute(
         db.select(Order)
         .options(
             selectinload(Order.user),
             selectinload(Order.items).selectinload(OrderItem.product)
         )
-        .order_by(Order.created_at.desc())
-    ).scalars().all()
-
-    return render_template(
-        "admin/orders.html",
-        orders=orders
-    )
-    
-
-@admin_bp.route("/orders/<int:order_id>/update-status", methods=["POST"])
-@admin_required
-def update_order_status(payload, order_id):
-
-    order = db.session.get(Order, order_id)
+        .where(Order.id == order_id)
+    ).scalar_one_or_none()
 
     if not order:
         flash("Order not found.", "danger")
         return redirect(url_for("admin.orders_page"))
+
+    pagination = db.paginate(
+        db.select(Order)
+        .options(
+            selectinload(Order.user),
+            selectinload(Order.items).selectinload(OrderItem.product)
+        )
+        .order_by(Order.created_at.desc()),
+        page=1,
+        per_page=10,
+        error_out=False
+    )
+
+    return render_template(
+        "admin/orders.html",
+        orders=pagination.items,
+        selected_order=order,
+        pagination=pagination,
+        search="",
+        selected_status=""
+    )
+
+    
+@admin_bp.route("/orders/update-status<int:order_id>",  methods=["POST"])
+@admin_required
+def update_order_status(payload, order_id):
 
     selected_status = request.form.get("order_status", "").strip()
 
@@ -263,39 +334,85 @@ def update_order_status(payload, order_id):
         }
     }
 
-    if order.order_status in {
-        OrderStatus.DELIVERED,
-        OrderStatus.CANCELLED
-    }:
-        flash("This order can no longer be updated.", "warning")
-        return redirect(url_for("admin.orders_page"))
-
-    if new_status not in allowed_transitions.get(order.order_status, set()):
-        flash("Invalid order status transition.", "warning")
-        return redirect(url_for("admin.orders_page"))
-
     try:
-        order.order_status = new_status
+        order = db.session.execute(
+            db.select(Order)
+            .options(selectinload(Order.items))
+            .where(Order.id == order_id)
+            .with_for_update()
+        ).scalar_one_or_none()
 
-        if new_status == OrderStatus.DELIVERED:
+        if not order:
+            db.session.rollback()
+            flash("Order not found.", "danger")
+            return redirect(url_for("admin.orders_page"))
+
+        if order.order_status in {
+            OrderStatus.DELIVERED,
+            OrderStatus.CANCELLED
+        }:
+            db.session.rollback()
+            flash("This order can no longer be updated.", "warning")
+            return redirect(url_for("admin.orders_page"))
+
+        if new_status not in allowed_transitions.get(order.order_status, set()):
+            db.session.rollback()
+            flash("Invalid order status transition.", "warning")
+            return redirect(url_for("admin.orders_page"))
+
+        if new_status == OrderStatus.CANCELLED:
+
+            if not order.items:
+                raise ValueError("No order items found for stock restoration.")
+
+            for item in order.items:
+
+                if item.quantity <= 0:
+                    raise ValueError("Invalid order item quantity.")
+
+                stock_update = db.session.execute(
+                    update(Product)
+                    .where(Product.id == item.product_id)
+                    .values(stock=Product.stock + item.quantity)
+                )
+
+                if stock_update.rowcount != 1:
+                    raise ValueError(
+                        "A product associated with this order could not be found."
+                    )
+
+            order.payment_status = PaymentStatus.CANCELLED
+
+        elif new_status == OrderStatus.DELIVERED:
             order.payment_status = PaymentStatus.COLLECTED
 
-        elif new_status == OrderStatus.CANCELLED:
-            order.payment_status = PaymentStatus.CANCELLED
+        order.order_status = new_status
 
         db.session.commit()
 
-        flash("Order status updated successfully!", "success")
+        if new_status == OrderStatus.CANCELLED:
+            flash(
+                "Order cancelled successfully. Product stocks have been restored.",
+                "success"
+            )
+        else:
+            flash("Order status updated successfully!", "success")
+
+    except ValueError as error:
+        db.session.rollback()
+        flash(str(error), "danger")
 
     except SQLAlchemyError:
         db.session.rollback()
-        flash("Failed to update order status. Please try again.", "danger")
+        flash(
+            "Failed to update order. All database changes were rolled back.",
+            "danger"
+        )
 
     return redirect(url_for("admin.orders_page"))
 
+
      
-
-
 @admin_bp.route("/reports", methods=["GET"])
 @admin_required
 def reports_page(payload):
@@ -417,7 +534,7 @@ def update_product(payload, product_id):
 
 
 
-    
+#Delete products
 @admin_bp.route("/delete-product", methods=["POST"])
 @admin_required
 def delete_product(payload):
