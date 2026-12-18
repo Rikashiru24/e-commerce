@@ -414,6 +414,8 @@
                                         class="order-status-form"
                                     >
 
+                                <input type="hidden" name="order_token" value="{{ order_token() }}">
+
                                         <select name="order_status" required>
 
                                             {% if order.order_status.name == 'PENDING' %}

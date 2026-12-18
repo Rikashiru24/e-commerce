@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart | E-Commerce Market{% endblock %}
+{% block body %}
+<main class="basket-page">
+    <div class="basket-top">
+        <h1>Shopping Cart</h1>
+        <a href="{{ url_for('shop.homepage', _anchor='products') }}">Continue shopping</a>
+    </div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="shop-notice {{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+
+    {% if lines %}
+    <div class="basket-grid">
+        <section class="basket-panel" aria-label="Cart items">
+            <h2>Items in your cart</h2>
+            {% for line in lines %}
+                {% set product = line.product %}
+                <article class="basket-line">
+                    <div class="basket-row">
+                        <div>
+                            <h3>{{ product.name if product else 'Unavailable product' }}</h3>
+                            {% if product %}
+                                <p>₱{{ "{:,.2f}".format(product.price) }} each · {{ product.stock }} available</p>
+                            {% endif %}
+                        </div>
+                        <strong>₱{{ "{:,.2f}".format(line.subtotal) }}</strong>
+                    </div>
+                    {% if not line.valid %}
+                        <p class="basket-warning">Reduce the quantity or remove this item to continue.</p>
+                    {% endif %}
+                    <form class="basket-edit" action="{{ url_for('shop.change_cart') }}" method="post">
+                        <input type="hidden" name="order_token" value="{{ order_token() }}">
+                        <input type="hidden" name="product_id" value="{{ line.id }}">
+                        <label for="qty-{{ line.id }}">Qty</label>
+                        <input id="qty-{{ line.id }}" name="quantity" type="number"
+                               min="1" max="{{ product.stock if product else 0 }}"
+                               required value="{{ line.quantity }}">
+                        <button name="action" value="update" class="basket-outline"
+                                {% if not product or product.stock <= 0 %}disabled{% endif %}>
+                            Update
+                        </button>
+                        <button class="basket-remove" name="action" value="remove" formnovalidate>
+                            Remove
+                        </button>
+                    </form>
+                </article>
+            {% endfor %}
+        </section>
+
+        <form class="basket-panel basket-checkout" action="{{ url_for('shop.checkout') }}" method="post">
+            <input type="hidden" name="order_token" value="{{ order_token() }}">
+            <input type="hidden" name="review" value="{{ review }}">
+            <h2>Checkout</h2>
+            <fieldset>
+                <legend>Delivery address</legend>
+                {% for a in addresses %}
+                    <label class="basket-option">
+                        <input type="radio" name="address_id" value="{{ a.id }}" required
+                               {% if a.is_default and loop.first %}checked{% endif %}>
+                        <span>
+                            <strong>{{ a.recipient_name }}{% if a.is_default %} · Default{% endif %}</strong>
+                            <br>{{ a.phone }}<br>{{ a.street_address }}, {{ a.city }},
+                            {{ a.province }} {{ a.postal_code }}
+                        </span>
+                    </label>
+                {% else %}
+                    <p>Save a delivery address in My Profile before checkout.</p>
+                {% endfor %}
+                <a href="{{ url_for('account.customer_profile') }}">
+                    {{ 'Manage addresses' if addresses else 'Add a delivery address' }}
+                </a>
+            </fieldset>
+            <fieldset>
+                <legend>Payment</legend>
+                <label class="basket-option">
+                    <input type="radio" name="payment_method" value="COD" required checked>
+                    Cash on Delivery (COD)
+                </label>
+            </fieldset>
+            <div class="basket-row basket-total">
+                <span>Due on delivery</span>
+                <strong>₱{{ "{:,.2f}".format(total) }}</strong>
+            </div>
+            <button type="submit" class="add-cart-btn" {% if not can_order %}disabled{% endif %}>
+                Place Order
+            </button>
+        </form>
+    </div>
+    {% else %}
+        <section class="basket-panel">
+            <h2>Your cart is empty</h2>
+            <p>Add a product to start your order.</p>
+            <a class="primary-btn" href="{{ url_for('shop.homepage', _anchor='products') }}">Shop now</a>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

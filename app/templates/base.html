@@ -36,13 +36,11 @@
 
             <nav class="navbar" aria-label="Main navigation">
 
-                <a href="{{ url_for('shop.homepage') }}" class="active">
-                    Home
-                </a>
-
-                <a href="#products">Shop</a>
-                <a href="#filters">Categories</a>
-                <a href="#products" id="deals-link">Deals</a>
+              <a href="{{ url_for('shop.homepage') }}"
+                class="{{ 'active' if request.endpoint == 'shop.homepage' else '' }}">Home</a>
+                <a href="{{ url_for('shop.homepage', _anchor='products') }}">Shop</a>
+                <a href="{{ url_for('shop.homepage', _anchor='filters') }}">Categories</a>
+                <a href="{{ url_for('shop.homepage', _anchor='products') }}" id="deals-link">Deals</a>
 
             </nav>
 
@@ -53,12 +51,8 @@
 
                 <!-- SHOPPING CART -->
 
-                <button
-                    type="button"
-                    class="cart-button"
-                    aria-label="Shopping cart"
-                    title="Shopping Cart"
-                >
+               <a href="{{ url_for('shop.cart_page') if user else url_for('account.login_page') }}"
+                 class="cart-button" aria-label="Shopping cart" title="Shopping Cart">
 
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -76,7 +70,6 @@
                         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H5"></path>
                     </svg>
 
-                </button>
 
 
                 <!-- ACCOUNT PROFILE MENU -->
@@ -136,6 +129,10 @@
                             >
                                 My Profile
                             </a>
+
+                            {% if not user.is_admin %}
+                                <a href="{{ url_for('shop.my_orders') }}" class="dropdown-item">My Orders</a>
+                            {% endif %}
 
                             <hr>
 
@@ -229,7 +226,7 @@
 
                 {% endif %}
 
-                <a href="{{ url_for('account.login_page') }}">
+                <a href="{{ url_for('shop.my_orders') if user else url_for('account.login_page') }}">
                     Track My Order
                 </a>
 

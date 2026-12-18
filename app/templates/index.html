@@ -7,6 +7,10 @@
 
 <main class="container">
 
+{% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="shop-notice {{ category }}" role="status">{{ message }}</div>
+{% endfor %}
+
     <!-- HERO SECTION -->
     <section class="hero">
         <div class="hero-content">
@@ -24,6 +28,13 @@
             </a>
         </div>
     </section>
+
+{% if user and not user.is_admin %}
+    <form id="add-cart" method="post" action="{{ url_for('shop.change_cart') }}">
+        <input type="hidden" name="order_token" value="{{ order_token() }}">
+        <input type="hidden" name="action" value="add">
+    </form>
+{% endif %}
 
     <!-- SERVER-SIDE FILTER FORM -->
     <form
@@ -178,6 +189,17 @@
                                         Out of Stock
                                     </p>
 
+                                {% endif %}
+
+                                {% if product.stock <= 0 %}
+                                    <button type="button" class="add-cart-btn" disabled>Out of stock</button>
+                                {% elif not user %}
+                                    <a class="add-cart-btn" href="{{ url_for('account.login_page') }}">Sign in to add</a>
+                                {% elif not user.is_admin %}
+                                    <button type="submit" form="add-cart" class="add-cart-btn"
+                                            name="product_id" value="{{ product.id }}">
+                                        Add to Cart
+                                    </button>
                                 {% endif %}
 
                             </div>
