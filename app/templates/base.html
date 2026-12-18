@@ -51,28 +51,33 @@
 
                 <!-- SHOPPING CART -->
 
-               <a href="{{ url_for('shop.cart_page') if user else url_for('account.login_page') }}"
-                 class="cart-button" aria-label="Shopping cart" title="Shopping Cart">
+                <a
+                    href="{{ url_for('shop.cart_page') if user else url_for('account.login_page') }}"
+                    class="cart-button"
+                    aria-label="Shopping Cart"
+                    title="Shopping Cart"
+                >
 
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="22"
-                        height="22"
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="22" height="22"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
                         stroke-width="1.8"
                         stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
+                        stroke-linejoin="round">
+
                         <circle cx="9" cy="21" r="1"></circle>
+
                         <circle cx="20" cy="21" r="1"></circle>
+
                         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H5"></path>
+
                     </svg>
 
+                </a>
 
-
-                <!-- ACCOUNT PROFILE MENU -->
+                <!-- ACCOUNT MENU -->
 
                 <div class="account-menu">
 
@@ -85,23 +90,24 @@
                         aria-controls="account-dropdown"
                     >
 
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="22"
-                            height="22"
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="22" height="22"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
                             stroke-width="1.8"
                             stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
+                            stroke-linejoin="round">
+
                             <circle cx="12" cy="8" r="4"></circle>
+
                             <path d="M5 21a7 7 0 0 1 14 0"></path>
+
                         </svg>
 
                     </button>
 
+                    <!-- ACCOUNT DROPDOWN -->
 
                     <div
                         class="account-dropdown"
@@ -111,7 +117,12 @@
 
                         {% if user %}
 
-                            <!-- ACCOUNT SETTINGS -->
+                            <a
+                                href="{{ url_for('account.customer_profile') }}"
+                                class="dropdown-item"
+                            >
+                                My Profile
+                            </a>
 
                             <a
                                 href="{{ url_for('account.account_settings') }}"
@@ -120,24 +131,14 @@
                                 Account Settings
                             </a>
 
-
-                            <!-- MY PROFILE -->
-
                             <a
-                                href="{{ url_for('account.customer_profile') }}"
+                                href="{{ url_for('shop.my_orders') }}"
                                 class="dropdown-item"
                             >
-                                My Profile
+                                My Orders
                             </a>
 
-                            {% if not user.is_admin %}
-                                <a href="{{ url_for('shop.my_orders') }}" class="dropdown-item">My Orders</a>
-                            {% endif %}
-
                             <hr>
-
-
-                            <!-- LOG OUT -->
 
                             <form
                                 action="{{ url_for('auth.logout') }}"
@@ -154,8 +155,6 @@
                             </form>
 
                         {% else %}
-
-                            <!-- GUEST ACCOUNT -->
 
                             <a
                                 href="{{ url_for('account.login_page') }}"
