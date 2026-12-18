@@ -310,13 +310,17 @@ def order_details(payload, order_id):
     )
 
     
-@admin_bp.route("/orders/update-status<int:order_id>", methods=["POST"])
+@admin_bp.route("/orders/update-status/<int:order_id>", methods=["POST"])
 @admin_required
 def update_order_status(payload, order_id):
     try:
         check_order_form()
-        target = OrderStatus.__members__.get(request.form.get("order_status", "").strip())
-        if target is None or "payment_status" in request.form:
+        raw_status = request.form.get("order_status", "").strip()
+        try:
+            target = OrderStatus(raw_status)
+        except ValueError:
+            raise OrderError("Invalid order status.")
+        if "payment_status" in request.form:
             raise OrderError("Invalid order status.")
         change_order_status(order_id, target, customer_id=None)
         db.session.commit()
@@ -356,6 +360,10 @@ def create_products(payload):
 
     category = None
 
+    if not product_name or not price or not selected_category:
+        flash("Please fill in all required fields.", "danger")
+        return redirect(url_for("admin.product_page"))
+
     if selected_category == "new":
         if not new_category:
             flash("Please enter a new category name.", "danger")
@@ -367,10 +375,13 @@ def create_products(payload):
             db.session.add(category)
             db.session.flush()
     else:
-        category = Category.query.get(int(selected_category))
+        try:
+            category = Category.query.get(int(selected_category))
+        except (ValueError, TypeError):
+            category = None
 
-    if not product_name or not price or not selected_category:
-        flash("Please fill in all required fields.", "danger")
+    if not category:
+        flash("Please select a valid category.", "danger")
         return redirect(url_for("admin.product_page"))
 
     if (image_file and image_file.filename != "" and not is_allowed_file(image_file.filename)):
@@ -424,7 +435,7 @@ def update_product(payload, product_id):
 
     if not product:
         flash("Product doesn't exist in the database", "message")
-   
+        return redirect(url_for("admin.product_page")) 
     uploaded_s3_key = None
     image_url = product.image_filename
     

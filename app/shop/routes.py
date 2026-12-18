@@ -451,7 +451,7 @@ def change_order_status(order_id, target, *, customer_id):
         .values(order_status=target, payment_status=payment)
         .execution_options(synchronize_session=False)
     )
-    if changed.rowcount != 1:
+    if changed.rowcount == 0:
         raise OrderError("Order not found or this status change is no longer allowed.")
 
     if target == OrderStatus.CANCELLED:
