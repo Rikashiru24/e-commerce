@@ -35,8 +35,13 @@
             <h2>Filter Sales Data</h2>
         </div>
 
-        <form action="{{ url_for('admin.sale_reports') }}" method="GET" class="admin-form">
-            <div class="modal-form-group" style="flex: 1; min-width: 160px;">
+            <form
+                action="{{ url_for('admin.sale_reports') }}"
+                method="GET"
+                class="admin-form"
+                id="sales-filter-form"
+            >            
+        <div class="modal-form-group" style="flex: 1; min-width: 160px;">
                 <label for="start_date">Start Date</label>
                 <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
             </div>
@@ -65,8 +70,46 @@
                     style="padding: 12px 16px; text-decoration: none;">Reset</a>
                 {% endif %}
             </div>
-        </form>
+
+            </form>
+
+            <p id="date-range-error" class="date-range-error" role="alert" hidden>
+                Start date cannot be later than end date.
+            </p>
     </div>
+
+    {% if total_orders == 0 and cancelled_orders == 0 %}
+
+    {% if filters.start_date or filters.end_date or filters.status %}
+
+        <div class="sales-no-results" role="status">
+
+            <strong>No matching orders found.</strong>
+
+            <p>
+                No orders match the selected date range or order status.
+                Try adjusting your filters.
+            </p>
+
+            <a href="{{ url_for('admin.sale_reports') }}">
+                Clear Filters
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="sales-no-results" role="status">
+
+            <strong>No sales data available.</strong>
+
+            <p>Sales data will appear once customers place orders.</p>
+
+        </div>
+
+    {% endif %}
+
+{% endif %}
 
     <!-- 6 KPI Summary Cards -->
     <div class="dashboard-stats" style="margin: 0;">
@@ -370,5 +413,48 @@
     </div>
 
 </section>
+
+<script>
+    const startDate = document.getElementById("start_date");
+    const endDate = document.getElementById("end_date");
+    const dateError = document.getElementById("date-range-error");
+    const salesForm = document.getElementById("sales-filter-form");
+
+    function validateDateRange() {
+
+        endDate.min = startDate.value;
+        startDate.max = endDate.value;
+
+        const invalidRange = Boolean(
+            startDate.value &&
+            endDate.value &&
+            startDate.value > endDate.value
+        );
+
+        dateError.hidden = !invalidRange;
+
+        endDate.setCustomValidity(
+            invalidRange
+                ? "End date cannot be earlier than start date."
+                : ""
+        );
+
+        return !invalidRange;
+    }
+
+    startDate.addEventListener("input", validateDateRange);
+    endDate.addEventListener("input", validateDateRange);
+
+    salesForm.addEventListener("submit", function (event) {
+
+        if (!validateDateRange()) {
+            event.preventDefault();
+            endDate.reportValidity();
+        }
+
+    });
+
+    validateDateRange();
+</script>
 
 {% endblock %}

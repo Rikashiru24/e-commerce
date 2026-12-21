@@ -4,7 +4,12 @@
 <main class="basket-page">
     <div class="basket-top">
         <h1>Shopping Cart</h1>
-        <a href="{{ url_for('shop.homepage', _anchor='products') }}">Continue shopping</a>
+        <a
+            href="{{ url_for('shop.homepage', _anchor='products') }}"
+            class="continue-shopping-btn"
+        >
+            Continue Shopping
+        </a>
     </div>
     {% for category, message in get_flashed_messages(with_categories=true) %}
         <div class="shop-notice {{ category }}" role="status">{{ message }}</div>

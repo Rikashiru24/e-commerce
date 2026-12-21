@@ -1,84 +1,399 @@
 {% extends "base.html" %}
+
 {% block title %}My Orders | E-Commerce Market{% endblock %}
+
 {% block body %}
+
 <main class="basket-page order-history">
+
     <div class="basket-top">
-        <h1>My Orders</h1>
-        <a href="{{ url_for('shop.homepage', _anchor='products') }}">Continue shopping</a>
+
+        <div>
+            <h1>My Orders</h1>
+            <p>Track and manage your purchases.</p>
+        </div>
+
+        <a
+            href="{{ url_for('shop.homepage', _anchor='products') }}"
+            class="continue-shopping-btn"
+        >
+            Continue Shopping
+        </a>
+
     </div>
+
     {% for category, message in get_flashed_messages(with_categories=true) %}
-        <div class="shop-notice {{ category }}" role="status">{{ message }}</div>
+
+        <div class="shop-notice {{ category }}" role="status">
+            {{ message }}
+        </div>
+
     {% endfor %}
+
+            <form
+            method="GET"
+            action="{{ url_for('shop.my_orders') }}"
+            class="customer-order-filters"
+        >
+
+            <div class="customer-order-search">
+
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Search order ID or product..."
+                    value="{{ search or '' }}"
+                    aria-label="Search orders"
+                >
+
+            </div>
+
+            <div class="customer-order-filter-controls">
+
+                <select name="status" aria-label="Order status">
+
+                    <option value="">All Order Statuses</option>
+
+                    {% for status in [
+                        'PENDING',
+                        'CONFIRMED',
+                        'SHIPPED',
+                        'DELIVERED',
+                        'CANCELLED'
+                    ] %}
+
+                        <option
+                            value="{{ status }}"
+                            {% if selected_status == status %}selected{% endif %}
+                        >
+                            {{ status|capitalize }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <select name="payment" aria-label="Payment status">
+
+                    <option value="">All Payment Statuses</option>
+
+                    <option value="PENDING_COLLECTION"
+                        {% if selected_payment == 'PENDING_COLLECTION' %}selected{% endif %}>
+                        Pending Collection
+                    </option>
+
+                    <option value="COLLECTED"
+                        {% if selected_payment == 'COLLECTED' %}selected{% endif %}>
+                        Collected
+                    </option>
+
+                    <option value="CANCELLED"
+                        {% if selected_payment == 'CANCELLED' %}selected{% endif %}>
+                        Cancelled
+                    </option>
+
+                </select>
+
+                <button type="submit" class="customer-filter-btn">
+                    Apply Filters
+                </button>
+
+                <a
+                    href="{{ url_for('shop.my_orders') }}"
+                    class="customer-reset-btn"
+                >
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+        <div class="customer-order-results">
+            {{ pagination.total }} order{% if pagination.total != 1 %}s{% endif %} found
+        </div>
 
     {% for order in pagination.items %}
-    <article class="basket-panel" id="order-{{ order.id }}">
-        <div class="basket-row">
-            <div>
-                <h2>Order #{{ order.id }}</h2>
-                <p>Order status · <strong>{{ order.order_status.value }}</strong></p>
-                {% if order.created_at %}
-                    <p>{{ order.created_at.strftime('%b %d, %Y · %I:%M %p') }} UTC</p>
-                {% endif %}
+
+        <article class="basket-panel order-card" id="order-{{ order.id }}">
+
+            <div class="customer-order-header">
+
+                <div>
+
+                    <div class="customer-order-title">
+
+                        <h2>Order #{{ order.id }}</h2>
+
+                        <span class="customer-order-badge {{ order.order_status.name|lower }}">
+                            {{ order.order_status.value }}
+                        </span>
+
+                    </div>
+
+                    {% if order.created_at %}
+
+                        <p class="customer-order-date">
+                            {{ order.created_at.strftime('%b %d, %Y · %I:%M %p') }} UTC
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="customer-order-total">
+
+                    <strong>
+                        ₱{{ "{:,.2f}".format(order.total_amount) }}
+                    </strong>
+
+                    <span class="customer-payment-badge {{ order.payment_status.name|lower|replace('_', '-') }}">
+                        {{ order.payment_status.value }}
+                    </span>
+
+                    <p>Cash on Delivery</p>
+
+                </div>
+
             </div>
-            <div class="basket-amount">
-                <strong>₱{{ "{:,.2f}".format(order.total_amount) }}</strong>
-                <p>COD · {{ order.payment_status.value }}</p>
-            </div>
-        </div>
-        {% if order.order_status in steps %}
-            {% set current = steps.index(order.order_status) %}
-            <ol class="order-progress" aria-label="Order status">
-                {% for step in steps %}
-                    <li {% if loop.index0 <= current %}class="reached"{% endif %}
-                        {% if step == order.order_status %}aria-current="step"{% endif %}>
-                        {{ step.value }}
-                    </li>
+
+            {% if order.order_status in steps %}
+
+                {% set current = steps.index(order.order_status) %}
+
+                <div class="customer-tracking">
+
+                    <h3>Order Tracking</h3>
+
+                    <ol class="customer-tracking-steps" aria-label="Order tracking">
+
+                        {% for step in steps %}
+
+                            <li
+                                class="tracking-step
+                                {% if loop.index0 < current %}completed
+                                {% elif step == order.order_status %}current
+                                {% endif %}"
+                                {% if step == order.order_status %}
+                                    aria-current="step"
+                                {% endif %}
+                            >
+
+                                <span class="tracking-circle" aria-hidden="true">
+
+                                    {% if loop.index0 < current or order.order_status.name == 'DELIVERED' %}
+                                        &#10003;
+                                    {% else %}
+                                        {{ loop.index }}
+                                    {% endif %}
+
+                                </span>
+
+                                <span class="tracking-label">
+                                    {{ step.value }}
+                                </span>
+
+                            </li>
+
+                        {% endfor %}
+
+                    </ol>
+
+                </div>
+
+            {% else %}
+
+                <div class="customer-order-warning">
+                    This order was cancelled. No payment is due.
+                </div>
+
+            {% endif %}
+
+            <div class="customer-order-items">
+
+                {% for item in order.items %}
+
+                    <div class="customer-order-item">
+
+                        <div class="customer-item-info">
+
+                            {% if item.product and item.product.image_filename and item.product.image_filename != 'default.png' %}
+
+                                {% if item.product.image_filename.startswith('http') %}
+
+                                    <img
+                                        src="{{ item.product.image_filename }}"
+                                        alt=""
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/' ~ item.product.image_filename) }}"
+                                        alt=""
+                                        loading="lazy"
+                                    >
+
+                                {% endif %}
+
+                            {% endif %}
+
+                            <div>
+
+                                <h3>
+                                    {{ item.product.name if item.product else 'Product unavailable' }}
+                                </h3>
+
+                                <p>
+                                    Qty: {{ item.quantity }}
+                                    × ₱{{ "{:,.2f}".format(item.price_at_purchase) }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <strong>
+                            ₱{{ "{:,.2f}".format(item.quantity * item.price_at_purchase) }}
+                        </strong>
+
+                    </div>
+
                 {% endfor %}
-            </ol>
-        {% else %}
-            <p class="basket-warning">This order was cancelled. No payment is due.</p>
+
+            </div>
+
+            <div class="customer-order-footer">
+
+                <details class="customer-delivery-details">
+
+                    <summary>Delivery Information</summary>
+
+                    <div class="customer-delivery-address">
+
+                        <strong>Delivery Address</strong>
+
+                        <p>{{ order.shipping_address }}</p>
+
+                    </div>
+
+                </details>
+
+                {% if order.order_status in cancellable
+                    and order.payment_status.name == 'PENDING_COLLECTION' %}
+
+                    <details class="customer-cancel-details">
+
+                        <summary>Cancel Order</summary>
+
+                        <form
+                            action="{{ url_for('shop.cancel_order', order_id=order.id) }}"
+                            method="POST"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="order_token"
+                                value="{{ order_token() }}"
+                            >
+
+                            <p>
+                                Are you sure you want to cancel
+                                Order #{{ order.id }}?
+                                This action cannot be undone.
+                            </p>
+
+                            <button type="submit" class="confirm-cancel-btn">
+                                Confirm Cancellation
+                            </button>
+
+                        </form>
+
+                    </details>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    {% else %}
+
+            <section class="basket-panel customer-order-empty">
+
+                {% if search or selected_status or selected_payment %}
+
+                    <h2>No matching orders</h2>
+
+                    <p>Try changing or clearing your filters.</p>
+
+                    <a
+                        href="{{ url_for('shop.my_orders') }}"
+                        class="continue-shopping-btn"
+                    >
+                        Clear Filters
+                    </a>
+
+                {% else %}
+
+                    <h2>No orders yet</h2>
+
+                    <p>Your purchases will appear here once you place an order.</p>
+
+                    <a
+                        href="{{ url_for('shop.homepage', _anchor='products') }}"
+                        class="continue-shopping-btn"
+                    >
+                        Start Shopping
+                    </a>
+
+                {% endif %}
+
+            </section>
+
+    {% endfor %}
+
+    {% if pagination.has_prev or pagination.has_next %}
+
+    <nav class="customer-orders-pagination" aria-label="Order pages">
+
+        {% if pagination.has_prev %}
+
+            <a href="{{ url_for(
+                'shop.my_orders',
+                page=pagination.prev_num,
+                q=search,
+                status=selected_status,
+                payment=selected_payment
+            ) }}">
+                Previous
+            </a>
+
         {% endif %}
 
-        <details class="basket-details" {% if loop.first %}open{% endif %}>
-            <summary>Items and delivery address</summary>
-            {% for item in order.items %}
-                <div class="basket-row">
-                    <div>
-                        <h3>{{ item.product.name if item.product else 'Product unavailable' }}</h3>
-                        <p>{{ item.quantity }} × ₱{{ "{:,.2f}".format(item.price_at_purchase) }}</p>
-                    </div>
-                    <strong>₱{{ "{:,.2f}".format(item.quantity * item.price_at_purchase) }}</strong>
-                </div>
-            {% endfor %}
-            <p><strong>Delivery address</strong><br>{{ order.shipping_address }}</p>
-        </details>
-        {% if order.order_status in cancellable and order.payment_status.name == 'PENDING_COLLECTION' %}
-            <details class="basket-cancel">
-                <summary>Cancel order</summary>
-                <form action="{{ url_for('shop.cancel_order', order_id=order.id) }}" method="post">
-                    <input type="hidden" name="order_token" value="{{ order_token() }}">
-                    <p>Cancel order #{{ order.id }}? This cannot be undone.</p>
-                    <button type="submit" class="basket-outline">Confirm cancellation</button>
-                </form>
-            </details>
+        <span>
+            Page {{ pagination.page }} of {{ pagination.pages }}
+        </span>
+
+        {% if pagination.has_next %}
+
+            <a href="{{ url_for(
+                'shop.my_orders',
+                page=pagination.next_num,
+                q=search,
+                status=selected_status,
+                payment=selected_payment
+            ) }}">
+                Next
+            </a>
+
         {% endif %}
-    </article>
-    {% else %}
-        <section class="basket-panel">
-            <h2>No orders here yet</h2>
-            <p>Orders will appear here after checkout.</p>
-            <a class="primary-btn" href="{{ url_for('shop.homepage', _anchor='products') }}">Shop now</a>
-        </section>
-    {% endfor %}
-    {% if pagination.has_prev or pagination.has_next %}
-        <nav class="basket-row" aria-label="Order pages">
-            {% if pagination.has_prev %}
-                <a href="{{ url_for('shop.my_orders', page=pagination.prev_num) }}">Previous</a>
-            {% endif %}
-            {% if pagination.has_next %}
-                <a href="{{ url_for('shop.my_orders', page=pagination.next_num) }}">Next</a>
-            {% endif %}
-        </nav>
-    {% endif %}
+
+    </nav>
+
+{% endif %}
+
 </main>
+
 {% endblock %}
