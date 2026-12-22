@@ -17,3 +17,6 @@ class Config:
         database=os.getenv("DB_NAME"),
         port=int(os.getenv("DB_PORT", 5432)),
     )
+
+    SUPABASE_URL = os.getenv("SUPABASE_URL")
+    SUPABASE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY")
