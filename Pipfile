@@ -16,6 +16,7 @@ pyjwt = "*"
 flask-wtf = "*"
 boto3 = "*"
 psycopg = {extras = ["binary"], version = "*"}
+supabase = "*"
 
 [dev-packages]
 pytest = "*"
