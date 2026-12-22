@@ -728,3 +728,35 @@ if (sidebarToggle && adminSidebar && sidebarOverlay) {
 
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+
+    document.querySelectorAll("[data-open-order]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const modal = document.getElementById(
+                "order-info-" + button.dataset.openOrder
+            );
+
+            if (modal && !modal.open) {
+
+                modal.showModal();
+
+            }
+
+        });
+
+    });
+
+    const selectedModal = document.querySelector(
+        ".order-info-modal[data-auto-open]"
+    );
+
+    if (selectedModal && !selectedModal.open) {
+
+        selectedModal.showModal();
+
+    }
+
+});
+

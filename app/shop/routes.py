@@ -474,19 +474,84 @@ def change_order_status(order_id, target, *, customer_id):
 @shop_bp.get("/orders")
 @customer_required
 def my_orders(user):
+
+    search = request.args.get("q", "").strip()
+    selected_status = request.args.get("status", "")
+    selected_payment = request.args.get("payment", "")
+
     query = (
-        db.select(Order).where(Order.user_id == user.id)
-        .options(selectinload(Order.items).selectinload(OrderItem.product))
-        .order_by(Order.created_at.desc(), Order.id.desc())
+        db.select(Order)
+        .where(Order.user_id == user.id)
+        .options(
+            selectinload(Order.items).selectinload(OrderItem.product)
+        )
     )
+
+    if search:
+        order_number = search.lstrip("#").strip()
+
+        conditions = [
+            Order.items.any(
+                OrderItem.product.has(
+                    Product.name.ilike(f"%{search}%")
+                )
+            )
+        ]
+
+        if (
+            order_number.isascii()
+            and order_number.isdigit()
+            and len(order_number) <= 10
+        ):
+            conditions.append(Order.id == int(order_number))
+
+        query = query.where(or_(*conditions))
+
+    if selected_status in OrderStatus.__members__:
+        query = query.where(
+            Order.order_status == OrderStatus[selected_status]
+        )
+    else:
+        selected_status = ""
+
+    if selected_payment in PaymentStatus.__members__:
+        query = query.where(
+            Order.payment_status == PaymentStatus[selected_payment]
+        )
+    else:
+        selected_payment = ""
+
+    query = query.order_by(
+        Order.created_at.desc(),
+        Order.id.desc()
+    )
+
     page = request.args.get("page", 1, type=int)
+
     if not 1 <= page <= 2_147_483_647:
         page = 1
-    pagination = db.paginate(query, page=page, per_page=10, error_out=False)
+
+    pagination = db.paginate(
+        query,
+        page=page,
+        per_page=10,
+        error_out=False
+    )
+
     return render_template(
-        "customer/my_orders.html", user=user, pagination=pagination,
-        steps=(OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.SHIPPED, OrderStatus.DELIVERED),
-        cancellable=CUSTOMER_CAN_CANCEL,
+        "customer/my_orders.html",
+        user=user,
+        pagination=pagination,
+        search=search,
+        selected_status=selected_status,
+        selected_payment=selected_payment,
+        steps=(
+            OrderStatus.PENDING,
+            OrderStatus.CONFIRMED,
+            OrderStatus.SHIPPED,
+            OrderStatus.DELIVERED
+        ),
+        cancellable=CUSTOMER_CAN_CANCEL
     )
 
 
