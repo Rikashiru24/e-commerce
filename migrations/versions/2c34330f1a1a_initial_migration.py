@@ -1,8 +1,8 @@
-"""Secondary migrate
+"""Initial migration
 
-Revision ID: 8a184c209699
-Revises: 30a4f220367a
-Create Date: 2026-12-10 16:55:27.329986
+Revision ID: 2c34330f1a1a
+Revises: 
+Create Date: 2026-12-22 10:46:32.956352
 
 """
 from alembic import op
@@ -10,8 +10,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '8a184c209699'
-down_revision = '30a4f220367a'
+revision = '2c34330f1a1a'
+down_revision = None
 branch_labels = None
 depends_on = None
 
@@ -23,6 +23,25 @@ def upgrade():
     sa.Column('name', sa.String(length=80), nullable=False),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('name')
+    )
+    op.create_table('token_blocklist',
+    sa.Column('jti', sa.String(length=36), nullable=False),
+    sa.Column('revoked_at', sa.DateTime(timezone=True), nullable=False),
+    sa.PrimaryKeyConstraint('jti')
+    )
+    op.create_table('users',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('first_name', sa.String(length=100), nullable=False),
+    sa.Column('middle_name', sa.String(length=100), nullable=True),
+    sa.Column('last_name', sa.String(length=100), nullable=False),
+    sa.Column('suffix', sa.String(length=100), nullable=True),
+    sa.Column('gender', sa.Enum('Male', 'Female', name='gender_enum'), nullable=False),
+    sa.Column('email', sa.String(length=120), nullable=False),
+    sa.Column('phone', sa.String(length=20), nullable=True),
+    sa.Column('password_hash', sa.String(length=256), nullable=False),
+    sa.Column('is_admin', sa.Boolean(), nullable=True),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('email')
     )
     op.create_table('addresses',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -42,8 +61,8 @@ def upgrade():
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('shipping_address', sa.Text(), nullable=False),
     sa.Column('total_amount', sa.Numeric(precision=10, scale=2), nullable=False),
-    sa.Column('order_status', sa.String(length=30), nullable=False),
-    sa.Column('payment_status', sa.String(length=30), nullable=False),
+    sa.Column('order_status', sa.Enum('Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled', name='order_status_enum'), nullable=False),
+    sa.Column('payment_status', sa.Enum('Pending collection', 'Collected', 'Cancelled', name='payment_status_enum'), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id')
@@ -87,5 +106,7 @@ def downgrade():
     op.drop_table('products')
     op.drop_table('orders')
     op.drop_table('addresses')
+    op.drop_table('users')
+    op.drop_table('token_blocklist')
     op.drop_table('categories')
     # ### end Alembic commands ###

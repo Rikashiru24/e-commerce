@@ -15,6 +15,7 @@ python-dotenv = "*"
 pyjwt = "*"
 flask-wtf = "*"
 boto3 = "*"
+psycopg = {extras = ["binary"], version = "*"}
 
 [dev-packages]
 pytest = "*"
