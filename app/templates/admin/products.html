@@ -116,9 +116,13 @@
 
                         <tbody id="product-table-body">
                             {% for product in products %}
-                            <tr class="product-row" data-id="{{ product.id }}"
-                                data-name="{{ product.product_name|lower }}" data-price="{{ product.price }}"
-                                data-stock="{{ product.stock }}" data-category="{{ product.category_id or '' }}">
+                                                        <tr class="product-row" data-id="{{ product.id }}"
+                                data-name="{{ product.product_name|lower }}"
+                                data-category-name="{{ (product.category_name or '')|lower }}"
+                                data-price="{{ product.price }}"
+                                data-stock="{{ product.stock }}"
+                                data-category="{{ product.category_id or '' }}">
+
                                 <td>
                                     <div class="product-name-cell">
                                         {% if product.image_filename %}
@@ -202,6 +206,7 @@
 
             <form action="{{ url_for('admin.create_products') }}" method="POST" enctype="multipart/form-data"
                 id="add-product-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="product-modal-grid">
                     <div class="product-fields">
                         <div class="modal-form-group">
@@ -295,6 +300,7 @@
             <p class="modal-description">Update the product details below.</p>
 
             <form id="edit-product-form" action="#" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="product-modal-grid">
                     <div class="product-fields">
                         <div class="modal-form-group">
@@ -322,6 +328,8 @@
                                 {% endfor %}
                             </select>
                         </div>
+                                                <label for="edit-product-image" class="image-dropzone" id="edit-product-image-dropzone">
+
                     </div>
 
                     <div class="product-image-upload">
@@ -373,6 +381,7 @@
                 action="{{ url_for('admin.delete_product') }}"
                 method="POST"
             >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <input
                     type="hidden"

@@ -259,6 +259,8 @@ def orders_page(payload):
             selected_status = ""
 
     page = request.args.get("page", 1, type=int)
+    if not page or page < 1:
+        page = 1
 
     pagination = db.paginate(
         query.order_by(Order.created_at.desc()),
@@ -390,41 +392,57 @@ def update_order_status(payload, order_id):
 @admin_bp.route("/reports", methods=["GET"])
 @admin_required
 def reports_page(payload):
-    return render_template("admin/reports.html")
+    return redirect(url_for("admin.sale_reports"))
 
-    return render_template("admin/orders.html")
-
-     
 
 @admin_bp.route("/create-products", methods=["POST"])
 @admin_required
 def create_products(payload):
-    product_name = request.form.get("product-name")
-    price = request.form.get("price")
-    stock = request.form.get("stock", 0)
+    product_name = (request.form.get("product-name") or "").strip()
+    raw_price = (request.form.get("price") or "").strip()
+    raw_stock = (request.form.get("stock") or "0").strip()
     image_file = request.files.get("image")
     selected_category = request.form.get("category-name")
     new_category = request.form.get("new-category", "").strip()
 
-    category = None
-
-    if not product_name or not price or not selected_category:
+    if not product_name or not raw_price or not selected_category:
         flash("Please fill in all required fields.", "danger")
         return redirect(url_for("admin.product_page"))
 
+    if len(product_name) > 150:
+        flash("Product name must not exceed 150 characters.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    try:
+        price = Decimal(raw_price)
+        if price < Decimal("0.01"):
+            raise ValueError
+    except Exception:
+        flash("Please enter a valid price of at least 0.01.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    try:
+        stock = int(raw_stock)
+        if stock < 0:
+            raise ValueError
+    except (ValueError, TypeError):
+        flash("Stock must be a non-negative whole number.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    category = None
     if selected_category == "new":
-        if not new_category:
-            flash("Please enter a new category name.", "danger")
+        if not new_category or len(new_category) > 80:
+            flash("Please enter a valid category name (1-80 characters).", "danger")
             return redirect(url_for("admin.product_page"))
 
-        category = Category.query.filter_by(name=new_category).first()
+        category = Category.query.filter(func.lower(Category.name) == new_category.lower()).first()
         if not category:
             category = Category(name=new_category)
             db.session.add(category)
             db.session.flush()
     else:
         try:
-            category = Category.query.get(int(selected_category))
+            category = db.session.get(Category, int(selected_category))
         except (ValueError, TypeError):
             category = None
 
@@ -432,7 +450,7 @@ def create_products(payload):
         flash("Please select a valid category.", "danger")
         return redirect(url_for("admin.product_page"))
 
-    if (image_file and image_file.filename != "" and not is_allowed_file(image_file.filename)):
+    if image_file and image_file.filename != "" and not is_allowed_file(image_file.filename):
         flash("Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger")
         return redirect(url_for("admin.product_page"))
 
@@ -446,120 +464,155 @@ def create_products(payload):
         new_product = Product(
             name=product_name,
             price=price,
-            stock=int(stock),
+            stock=stock,
             image_filename=image_url,
-            category_id=category.id if category else int(selected_category),
+            category_id=category.id,
         )
         db.session.add(new_product)
         db.session.commit()
 
         flash("Product created successfully!", "success")
         return redirect(url_for("admin.product_page"))
+
     except (BotoCoreError, ClientError) as s3_err:
+        db.session.rollback()
         flash(f"Image upload failed: {str(s3_err)}", "danger")
         return redirect(url_for("admin.product_page"))
 
-    except (SQLAlchemyError, ValueError) as db_err:
+    except (SQLAlchemyError, ValueError):
         db.session.rollback()
         if uploaded_s3_key:
             delete_from_s3(uploaded_s3_key)
-        flash(f"Error: {str(db_err)}", "error")
-
         flash("Failed to save product. All changes were rolled back.", "danger")
         return redirect(url_for("admin.product_page"))
+
 
 
 @admin_bp.route("/products/update/<int:product_id>", methods=["POST"])
 @admin_required
 def update_product(payload, product_id):
-    product_name = request.form.get("product-name") or None
-    price = request.form.get("price") or None
-    stock = request.form.get("stock") or None
-    category_id = request.form.get("category_id") or None
-    image_file = request.files.get("image") or None
-
-
-    product = Product.query.filter_by(id=product_id).first()
-
+    product = db.session.get(Product, product_id)
     if not product:
-        flash("Product doesn't exist in the database", "message")
-        return redirect(url_for("admin.product_page")) 
-    uploaded_s3_key = None
-    image_url = product.image_filename
-    
-    try:
-        if image_file and image_file.filename !="":
-            image_url, uploaded_s3_key = upload_to_s3(image_file)
-            old_s3_key = product.image_filename.split(".amazonaws.com/")[1]
-            print(f"deleted old s3 key: {old_s3_key}")
-            delete_from_s3(s3_key=old_s3_key)
-        else:
-            pass
+        flash("Product doesn't exist in the database.", "danger")
+        return redirect(url_for("admin.product_page"))
 
-        product.name = product_name if product_name else product.name
-        product.price = price if price else product.price
-        product.stock = stock if stock else product.stock
-        product.image_filename = image_url if image_url else product.image_filename
-        product.category_id = category_id if category_id else product.category_id
+    product_name = (request.form.get("product-name") or "").strip()
+    raw_price = (request.form.get("price") or "").strip()
+    raw_stock = (request.form.get("stock") or "").strip()
+    raw_category_id = (request.form.get("category_id") or "").strip()
+    image_file = request.files.get("image")
+
+    if not product_name or len(product_name) > 150:
+        flash("Please enter a valid product name (1-150 characters).", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    try:
+        price = Decimal(raw_price)
+        if price < Decimal("0.01"):
+            raise ValueError("Price must be at least 0.01.")
+    except Exception:
+        flash("Please enter a valid positive price.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    try:
+        stock = int(raw_stock)
+        if stock < 0:
+            raise ValueError("Stock cannot be negative.")
+    except (ValueError, TypeError):
+        flash("Stock must be a non-negative whole number.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    try:
+        category = db.session.get(Category, int(raw_category_id))
+    except (ValueError, TypeError):
+        category = None
+
+    if not category:
+        flash("Please select a valid category.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    if image_file and image_file.filename != "" and not is_allowed_file(image_file.filename):
+        flash("Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    uploaded_s3_key = None
+    old_image_url = product.image_filename
+    image_url = old_image_url
+
+    try:
+        if image_file and image_file.filename != "":
+            image_url, uploaded_s3_key = upload_to_s3(image_file)
+
+        product.name = product_name
+        product.price = price
+        product.stock = stock
+        product.image_filename = image_url
+        product.category_id = category.id
 
         db.session.commit()
 
-        flash("Product updated successfully", "success")
+        if uploaded_s3_key and old_image_url and ".amazonaws.com/" in old_image_url:
+            old_s3_key = old_image_url.split(".amazonaws.com/", 1)[1]
+            delete_from_s3(s3_key=old_s3_key)
+
+        flash("Product updated successfully.", "success")
         return redirect(url_for("admin.product_page"))
-    
+
     except (BotoCoreError, ClientError) as s3_err:
+        db.session.rollback()
         flash(f"Image upload failed: {str(s3_err)}", "danger")
+        return redirect(url_for("admin.product_page"))
+
     except (SQLAlchemyError, ValueError) as db_err:
         db.session.rollback()
         if uploaded_s3_key:
             delete_from_s3(uploaded_s3_key)
-        flash(f"Error: {str(db_err)}", "error")
-
-
+        flash(f"Failed to update product: {str(db_err)}", "danger")
+        return redirect(url_for("admin.product_page"))
 
 #Delete products
 @admin_bp.route("/delete-product", methods=["POST"])
 @admin_required
 def delete_product(payload):
+    product_id = request.form.get("product_id", type=int)
 
-        product_id = request.form.get("product_id", type=int)
-
-        if not product_id:
-            flash("Invalid product selected.", "danger")
-            return redirect(url_for("admin.product_page"))
-
-        product = db.session.get(Product, product_id)
-
-        if not product:
-            flash("Product not found.", "danger")
-            return redirect(url_for("admin.product_page"))
-
-        existing_order = OrderItem.query.filter_by(
-            product_id=product.id
-        ).first()
-
-        if existing_order:
-            flash(
-                "This product cannot be deleted because it is linked to existing orders.",
-                "warning"
-            )
-            return redirect(url_for("admin.product_page"))
-
-        try:
-            CartItem.query.filter_by(
-                product_id=product.id
-            ).delete(synchronize_session=False)
-
-            db.session.delete(product)
-            db.session.commit()
-
-            flash("Product deleted successfully!", "success")
-
-        except SQLAlchemyError:
-            db.session.rollback()
-            flash("Failed to delete product. Please try again.", "danger")
-
+    if not product_id:
+        flash("Invalid product selected.", "danger")
         return redirect(url_for("admin.product_page"))
+
+    product = db.session.get(Product, product_id)
+
+    if not product:
+        flash("Product not found.", "danger")
+        return redirect(url_for("admin.product_page"))
+
+    existing_order = OrderItem.query.filter_by(product_id=product.id).first()
+
+    if existing_order:
+        flash(
+            "This product cannot be deleted because it is linked to existing orders.",
+            "warning"
+        )
+        return redirect(url_for("admin.product_page"))
+
+    image_url = product.image_filename
+
+    try:
+        CartItem.query.filter_by(product_id=product.id).delete(synchronize_session=False)
+        db.session.delete(product)
+        db.session.commit()
+
+        if image_url and ".amazonaws.com/" in image_url:
+            delete_from_s3(image_url.split(".amazonaws.com/", 1)[1])
+
+        flash("Product deleted successfully!", "success")
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Failed to delete product. Please try again.", "danger")
+
+    return redirect(url_for("admin.product_page"))
+
             
 
 @admin_bp.route("/sale/reports", methods=["GET"])

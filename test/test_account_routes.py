@@ -3,7 +3,7 @@
 from app.models import User, Gender, Address
 from app.extensions import db
 from sqlalchemy import func
-
+from unittest.mock import patch
 
 # ---------------------------------------------------------
 # REGISTRATION
@@ -20,8 +20,13 @@ def test_login_page_loads(client):
     assert response.status_code == 200
 
 
-def test_successful_registration(client, app):
-    """POST /account/register-account creates a new user."""
+@patch("app.account.routes.check_email_validity")
+def test_successful_registration(mock_email, client, app):
+    mock_email.return_value = (
+        True,
+        "jane.smith@gmail.com"
+    )
+
     data = {
         "first-name": "Jane",
         "middle-name": "Marie",
@@ -29,24 +34,37 @@ def test_successful_registration(client, app):
         "suffix": "Jr.",
         "gender": "Female",
         "email": "jane.smith@gmail.com",
-        "phone": "1234567890",
+        "phone": "9123456789",
         "password": "securepass123",
+        "confirm_password": "securepass123",
     }
+
     response = client.post(
-        "/account/register-account", data=data, follow_redirects=True
+        "/account/register-account",
+        data=data,
+        follow_redirects=True
     )
+
     assert response.status_code == 200
 
+    mock_email.assert_called_once_with(
+        "jane.smith@gmail.com"
+    )
+
     with app.app_context():
-        user = User.query.filter_by(email="jane.smith@gmail.com").first()
+        user = User.query.filter_by(
+            email="jane.smith@gmail.com"
+        ).first()
+
         assert user is not None
         assert user.first_name == "Jane"
         assert user.middle_name == "Marie"
         assert user.last_name == "Smith"
         assert user.suffix == "Jr."
         assert user.gender == Gender.FEMALE
+        assert user.phone == "+639123456789"
         assert user.is_admin is False
-
+        assert user.check_password("securepass123")
 
 def test_registration_duplicate_email(client, user, app):
     """POST /account/register-account with existing email flashes error."""
@@ -190,8 +208,15 @@ def test_customer_profile_get(auth_client, user):
     assert response.status_code == 200
 
 
-def test_customer_profile_update(auth_client, user, app):
-    """POST /account/customer-profile updates user details."""
+@patch("app.account.routes.check_email_validity")
+def test_customer_profile_update(
+    mock_email, auth_client, user, app
+):
+    mock_email.return_value = (
+        True,
+        "johnny@example.com"
+    )
+
     data = {
         "first_name": "Johnny",
         "middle_name": "Q.",
@@ -199,21 +224,33 @@ def test_customer_profile_update(auth_client, user, app):
         "suffix": "Sr.",
         "gender": "Male",
         "email": "johnny@example.com",
-        "phone": "0987654321",
+        "phone": "+639876543210",
     }
+
     response = auth_client.post(
-        "/account/customer-profile", data=data, follow_redirects=True
+        "/account/customer-profile",
+        data=data,
+        follow_redirects=True
     )
+
     assert response.status_code == 200
     assert b"updated successfully" in response.data
 
+    mock_email.assert_called_once_with(
+        "johnny@example.com"
+    )
+
     with app.app_context():
-        updated = User.query.get(user.id)
+        updated = db.session.get(User, user.id)
+
+        assert updated is not None
         assert updated.first_name == "Johnny"
         assert updated.middle_name == "Q."
         assert updated.last_name == "Doe"
+        assert updated.suffix == "Sr."
+        assert updated.gender == Gender.MALE
         assert updated.email == "johnny@example.com"
-
+        assert updated.phone == "+639876543210"
 
 def test_customer_profile_duplicate_email(auth_client, user, app):
     """POST /account/customer-profile with existing email flashes error."""

@@ -1,6 +1,6 @@
 from flask import Flask
 from app.config import Config
-from app.extensions import db, migrate
+from app.extensions import db, migrate, csrf
 
 
 def create_app(test_config=None):
@@ -9,11 +9,11 @@ def create_app(test_config=None):
     if test_config is None:
         app.config.from_object(Config)
     else:
-        app.config.update(test_config)   
+        app.config.update(test_config)
 
-  
     db.init_app(app)
-    migrate.__init__(app, db)
+    migrate.init_app(app, db)
+    csrf.init_app(app)
 
     from app import models
 

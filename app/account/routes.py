@@ -7,6 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from utils.decorators import token_required
 from utils.email_validator import check_email_validity
+from utils.phone_validator import PH_MOBILE_ERROR, parse_ph_mobile
 
 
 # =========================================
@@ -20,18 +21,40 @@ def register_page():
 
 @account_bp.route("/register-account", methods=["POST"])
 def registration():
-
     first_name = request.form.get("first-name", "").strip()
     middle_name = request.form.get("middle-name", "").strip() or None
     last_name = request.form.get("last-name", "").strip()
     suffix = request.form.get("suffix", "").strip() or None
     gender_value = request.form.get("gender", "").strip()
     email = request.form.get("email", "").strip().lower()
-    phone = request.form.get("phone", "").strip()
+    phone = parse_ph_mobile(request.form.get("phone", "").strip())
     password = request.form.get("password", "")
+    confirm_password = request.form.get("confirm_password", "")
 
-    if not all([first_name, last_name, gender_value, email, password]):
+    if not all([first_name, last_name, gender_value, email, password, confirm_password]):
         flash("Please complete all required fields.", "error")
+        return redirect(url_for("account.register_page"))
+
+    if (
+        len(first_name) > 100
+        or len(last_name) > 100
+        or len(email) > 120
+        or (middle_name and len(middle_name) > 100)
+        or (suffix and len(suffix) > 100)
+    ):
+        flash("One or more fields exceed the allowed length.", "error")
+        return redirect(url_for("account.register_page"))
+
+    if len(password) < 8 or len(password) > 128:
+        flash("Password must be between 8 and 128 characters.", "error")
+        return redirect(url_for("account.register_page"))
+
+    if password != confirm_password:
+        flash("Passwords do not match.", "error")
+        return redirect(url_for("account.register_page"))
+
+    if phone is None:
+        flash(PH_MOBILE_ERROR, "error")
         return redirect(url_for("account.register_page"))
 
     try:
@@ -41,10 +64,11 @@ def registration():
         return redirect(url_for("account.register_page"))
 
     is_valid, result = check_email_validity(email)
-
     if not is_valid:
         flash(result, "error")
         return redirect(url_for("account.register_page"))
+
+    email = result.lower()
 
     if User.query.filter(func.lower(User.email) == email).first():
         flash("An account with that email already exists.", "error")
@@ -60,13 +84,11 @@ def registration():
         phone=phone,
         is_admin=False,
     )
-
     new_user.set_password(password=password)
 
     try:
         db.session.add(new_user)
         db.session.commit()
-
         flash("Account created successfully! Please log in.", "success")
         return redirect(url_for("account.login_page"))
 
@@ -196,6 +218,13 @@ def customer_profile(payload):
         except ValueError:
             flash("Invalid gender selection.", "danger")
             return redirect(url_for("account.customer_profile"))
+        
+        is_valid, result = check_email_validity(email)
+        if not is_valid:
+            flash(result, "danger")
+            return redirect(url_for("account.customer_profile"))
+        email = result.lower()
+
 
         existing_email = User.query.filter(
             func.lower(User.email) == email,
