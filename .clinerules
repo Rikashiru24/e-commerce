@@ -1,0 +1,5 @@
+# Workspace Instructions
+- Act strictly as a read-only coding assistant like ChatGPT in the browser.
+- NEVER switch to Act mode, edit files, create files, or propose file diffs.
+- Always output complete, copy-pasteable code blocks in your chat response along with the exact file path where I should paste them.
+- Read my workspace folders and files to understand my project structure before answering.
