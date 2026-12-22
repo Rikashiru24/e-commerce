@@ -229,34 +229,48 @@ def test_update_product_replaces_s3_image(
         "https://bucket.s3.region.amazonaws.com/products/updated.webp",
         "products/updated.webp",
     )
+
     with app.app_context():
-        _, prod = seed_category_and_product(app)
+        cat, prod = seed_category_and_product(app)
         prod_id = prod.id
+        cat_id = cat.id
 
     data = {
         "product-name": "Gaming Laptop",
         "price": "1500.00",
         "stock": "4",
-        "image": (io.BytesIO(b"new image bytes"), "laptop.webp"),
+        "category_id": str(cat_id),
+        "image": (
+            io.BytesIO(b"new image bytes"),
+            "laptop.webp"
+        ),
     }
 
-    response = client.post(
+    response = admin_client.post(
         f"/admin/products/update/{prod_id}",
         data=data,
         content_type="multipart/form-data",
-        follow_redirects=True,
+        follow_redirects=True
     )
 
     assert response.status_code == 200
     assert b"Product updated successfully" in response.data
+
     mock_upload.assert_called_once()
-    mock_delete.assert_called_once_with(s3_key="products/sample.png")
+
+    mock_delete.assert_called_once_with(
+        s3_key="products/sample.png"
+    )
 
     with app.app_context():
         updated = db.session.get(Product, prod_id)
-        assert updated.name == "Gaming Laptop"
-        assert updated.stock == 4
 
+        assert updated is not None
+        assert updated.name == "Gaming Laptop"
+        assert updated.price == Decimal("1500.00")
+        assert updated.stock == 4
+        assert updated.category_id == cat_id
+        assert updated.image_filename.endswith("updated.webp")
 
 def test_update_product_nonexistent(client, app, admin_client):
     """POST /admin/products/update/99999 flashes error."""

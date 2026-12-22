@@ -35,6 +35,7 @@
                         <p class="basket-warning">Reduce the quantity or remove this item to continue.</p>
                     {% endif %}
                     <form class="basket-edit" action="{{ url_for('shop.change_cart') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="order_token" value="{{ order_token() }}">
                         <input type="hidden" name="product_id" value="{{ line.id }}">
                         <label for="qty-{{ line.id }}">Qty</label>
@@ -54,6 +55,7 @@
         </section>
 
         <form class="basket-panel basket-checkout" action="{{ url_for('shop.checkout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="order_token" value="{{ order_token() }}">
             <input type="hidden" name="review" value="{{ review }}">
             <h2>Checkout</h2>

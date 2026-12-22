@@ -78,6 +78,7 @@
             method="POST"
             class="account-password-form"
         >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="settings-form-heading">
                 <h3>Change Password</h3>

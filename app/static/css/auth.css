@@ -591,5 +591,22 @@ a {
     display: none;
 }
 
+.phone-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.phone-field > span {
+    flex-shrink: 0;
+    color: #34443b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.phone-field > input {
+    flex: 1;
+    min-width: 0;
+}
 
 

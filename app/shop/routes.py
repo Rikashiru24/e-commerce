@@ -72,11 +72,11 @@ def homepage():
         if db_max_price else 5000
     )
 
-    max_price = request.args.get(
-        "max_price",
-        default=slider_max,
-        type=int
-    )
+    raw_max_price = request.args.get("max_price", type=int)
+    if raw_max_price is None or raw_max_price < 0:
+        max_price = slider_max
+    else:
+        max_price = min(raw_max_price, slider_max)
 
     # =========================================
     # BUILD PRODUCT QUERY

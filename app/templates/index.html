@@ -31,6 +31,7 @@
 
 {% if user and not user.is_admin %}
     <form id="add-cart" method="post" action="{{ url_for('shop.change_cart') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="order_token" value="{{ order_token() }}">
         <input type="hidden" name="action" value="add">
     </form>
@@ -206,7 +207,8 @@
 
                         </article>
 
-                    {% else %}
+                 
+                                            {% else %}
 
                         <!-- EMPTY STATE -->
                         <div class="empty-state">
@@ -226,14 +228,17 @@
 
                         </div>
 
-                        <div class="empty-state" id="live-empty-state" hidden>
-                            <h3>No products found</h3>
-                            <p>Try another product name or category.</p>
-                        </div>
-
                     {% endfor %}
 
                 </div>
+
+                {% if products %}
+                <div class="empty-state" id="live-empty-state" hidden>
+                    <h3>No products found</h3>
+                    <p>Try another product name or category.</p>
+                </div>
+                {% endif %}
+
 
             </section>
 

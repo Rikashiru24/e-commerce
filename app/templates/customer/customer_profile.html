@@ -39,6 +39,7 @@
             action="{{ url_for('account.customer_profile') }}"
             class="profile-form"
         >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="profile-form-grid">
 
@@ -231,6 +232,7 @@
                     method="POST"
                     class="address-modal-form"
                 >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <div class="profile-form-grid">
 
@@ -402,6 +404,7 @@
                                 method="POST"
                                 class="set-default-address-form"
                             >
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                                 <button
                                     type="submit"
@@ -452,6 +455,7 @@
                             method="POST"
                             class="edit-address-form"
                         >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <div class="profile-form-grid">
 
@@ -590,6 +594,7 @@
                             action="{{ url_for('account.delete_customer_address', address_id=address.id) }}"
                             method="POST"
                         >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <div class="address-modal-actions">
 

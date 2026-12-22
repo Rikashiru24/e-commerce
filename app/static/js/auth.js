@@ -42,6 +42,29 @@ if (password && confirmPassword && passwordError) {
     validatePasswords();
 }
 
+const phoneInput = document.getElementById("phone");
+const phoneHelp = document.getElementById("phone-help");
+
+if (phoneInput && phoneHelp) {
+    const partialMobilePattern = /^9[0-9]{0,9}$/;
+    const helpText = phoneHelp.textContent.trim();
+    let lastAcceptedValue = "";
+
+    phoneInput.addEventListener("input", () => {
+        const value = phoneInput.value;
+
+        if (value === "" || partialMobilePattern.test(value)) {
+            lastAcceptedValue = value;
+            phoneHelp.textContent = helpText;
+            return;
+        }
+
+        phoneInput.value = lastAcceptedValue;
+        phoneHelp.textContent =
+            "Use digits only, start with 9, and enter at most 10 digits.";
+    });
+}
+
 
 
 
