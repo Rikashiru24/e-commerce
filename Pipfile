@@ -17,6 +17,7 @@ flask-wtf = "*"
 boto3 = "*"
 psycopg = {extras = ["binary"], version = "*"}
 supabase = "*"
+gunicorn = "*"
 
 [dev-packages]
 pytest = "*"
