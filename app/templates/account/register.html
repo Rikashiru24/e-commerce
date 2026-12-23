@@ -1,4 +1,5 @@
 
+{% from "account/phone_field.html" import phone_field %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -177,27 +178,8 @@
 
                     </div>
 
-                        <div class="form-group">
-                        <label for="phone">Mobile Number</label>
-
-                        <div class="phone-field">
-                            <span aria-hidden="true">+63</span>
-                            <input
-                                type="tel"
-                                id="phone"
-                                name="phone"
-                                inputmode="numeric"
-                                autocomplete="tel-national"
-                                pattern="9[0-9]{9}"
-                                placeholder="9171234567"
-                                aria-describedby="phone-help"
-                                required
-                            >
-                        </div>
-
-                        <small id="phone-help" aria-live="polite">
-                            Enter 10 digits starting with 9 after +63.
-                        </small>
+                    <div class="form-group">
+                        {{ phone_field('phone', 'Mobile Number', required=true) }}
                     </div>
 
                     <div class="form-group">
@@ -351,6 +333,7 @@
     </main>
 
     <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/phone-field.js') }}" defer></script>
 
 </body>
 

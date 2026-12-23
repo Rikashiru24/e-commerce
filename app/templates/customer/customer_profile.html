@@ -1,7 +1,12 @@
 
 {% extends "base.html" %}
+{% from "account/phone_field.html" import phone_field %}
 
 {% block title %}My Profile | E-Commerce Market{% endblock %}
+
+{% block styles %}
+<script src="{{ url_for('static', filename='js/phone-field.js') }}" defer></script>
+{% endblock %}
 
 {% block body %}
 
@@ -157,14 +162,7 @@
                 </div>
 
                 <div class="profile-field">
-                    <label for="phone">Phone Number</label>
-                    <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        value="{{ user.phone or '' }}"
-                        maxlength="20"
-                    >
+                    {{ phone_field('phone', 'Phone Number', saved_phone=user.phone) }}
                 </div>
 
             </div>
@@ -248,14 +246,7 @@
                         </div>
 
                         <div class="profile-field">
-                            <label for="new_address_phone">Phone Number</label>
-                            <input
-                                type="tel"
-                                id="new_address_phone"
-                                name="phone"
-                                maxlength="20"
-                                required
-                            >
+                            {{ phone_field('new_address_phone', 'Phone Number', required=true) }}
                         </div>
 
                         <div class="profile-field">
@@ -471,14 +462,7 @@
                                 </div>
 
                                 <div class="profile-field">
-                                    <label>Phone Number</label>
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        value="{{ address.phone }}"
-                                        maxlength="20"
-                                        required
-                                    >
+                                    {{ phone_field('address_phone_' ~ address.id, 'Phone Number', required=true, saved_phone=address.phone) }}
                                 </div>
 
                                 <div class="profile-field">

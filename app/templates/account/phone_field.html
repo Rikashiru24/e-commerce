@@ -1,0 +1,24 @@
+{% macro phone_field(id, label, required=false, saved_phone=none) %}
+    {% set digits = saved_phone | ph_mobile_digits %}
+    <label for="{{ id }}">{{ label }}</label>
+    <div class="phone-field">
+        <span aria-hidden="true">+63</span>
+        <input
+            type="tel"
+            id="{{ id }}"
+            name="phone"
+            value="{{ digits }}"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            pattern="9[0-9]{9}"
+            placeholder="9171234567"
+            aria-describedby="{{ id }}-help{% if saved_phone and not digits %} {{ id }}-saved{% endif %}"
+            data-ph-mobile
+            {% if required %}required{% endif %}
+        >
+    </div>
+    <small id="{{ id }}-help" aria-live="polite">Enter 10 digits starting with 9 after +63.</small>
+    {% if saved_phone and not digits %}
+        <small id="{{ id }}-saved">Saved number: {{ saved_phone }}</small>
+    {% endif %}
+{% endmacro %}
