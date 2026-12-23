@@ -13,6 +13,7 @@ if (searchInput && productGrid) {
     const productResults = document.getElementById("product-results");
     const liveEmptyState = document.getElementById("live-empty-state");
     const sectionTitle = document.getElementById("section-title");
+    const initialSearchTerm = searchInput.defaultValue.trim().toLowerCase();
 
     const initialSectionTitle = sectionTitle
         ? sectionTitle.textContent.trim()
@@ -32,7 +33,9 @@ if (searchInput && productGrid) {
             const productCategory =
                 card.querySelector(".product-category")?.textContent.toLowerCase() || "";
 
-            const matches = `${productName} ${productCategory}`.includes(searchTerm);
+            const matches = searchTerm === initialSearchTerm
+                || productName.includes(searchTerm)
+                || productCategory.includes(searchTerm);
 
             card.hidden = !matches;
 
@@ -48,8 +51,7 @@ if (searchInput && productGrid) {
         }
 
         if (liveEmptyState) {
-            liveEmptyState.hidden =
-                visibleCount > 0 || productCards.length === 0;
+            liveEmptyState.hidden = visibleCount !== 0;
         }
 
         if (sectionTitle) {

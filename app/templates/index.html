@@ -122,8 +122,9 @@
                 </div>
 
                 <!-- PRODUCT COUNT -->
+                {% set product_count = products|length %}
                 <p class="product-results" id="product-results" aria-live="polite">
-                    Showing {{ products|length }} products
+                    Showing {{ product_count }} {{ 'product' if product_count == 1 else 'products' }}
                 </p>
 
                 <!-- PRODUCT CARDS -->
