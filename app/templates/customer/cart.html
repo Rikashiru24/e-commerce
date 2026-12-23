@@ -14,6 +14,7 @@
     {% for category, message in get_flashed_messages(with_categories=true) %}
         <div class="shop-notice {{ category }}" role="status">{{ message }}</div>
     {% endfor %}
+    <div class="shop-notice danger" data-cart-error role="alert" hidden></div>
 
     {% if lines %}
     <div class="basket-grid">
@@ -41,12 +42,11 @@
                         <label for="qty-{{ line.id }}">Qty</label>
                         <input id="qty-{{ line.id }}" name="quantity" type="number"
                                min="1" max="{{ product.stock if product else 0 }}"
-                               required value="{{ line.quantity }}">
-                        <button name="action" value="update" class="basket-outline"
-                                {% if not product or product.stock <= 0 %}disabled{% endif %}>
-                            Update
-                        </button>
-                        <button class="basket-remove" name="action" value="remove" formnovalidate>
+                               required value="{{ line.quantity }}"
+                               {% if not product or product.stock <= 0 %}disabled{% endif %}>
+                        <button type="submit" name="action" value="update" hidden
+                                {% if not product or product.stock <= 0 %}disabled{% endif %}>Update quantity</button>
+                        <button type="submit" class="basket-remove" name="action" value="remove" formnovalidate>
                             Remove
                         </button>
                     </form>
@@ -102,4 +102,5 @@
         </section>
     {% endif %}
 </main>
+<script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>
 {% endblock %}

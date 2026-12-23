@@ -1947,21 +1947,6 @@ select {
     box-shadow: 0 0 0 3px rgba(25, 59, 50, 0.10);
     outline: none;
 }
-.basket-outline {
-    padding: 8px 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
-    color: var(--text);
-    font-weight: 600;
-    font-size: 13px;
-    min-height: 40px;
-    cursor: pointer;
-}
-.basket-outline:hover {
-    border-color: var(--primary-soft);
-    background: var(--background);
-}
 .basket-remove {
     background: none;
     border: none;
