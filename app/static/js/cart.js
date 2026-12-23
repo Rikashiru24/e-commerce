@@ -28,7 +28,8 @@ async function saveQuantity(quantity) {
     buttons.forEach(button => { button.disabled = true; });
 
     try {
-        const response = await fetch(form.action, { method: "POST", body: data });
+        // The buttons named "action" shadow the form's action property.
+        const response = await fetch(form.getAttribute("action"), { method: "POST", body: data });
         if (!response.ok) throw new Error("Cart update failed");
 
         const page = new DOMParser().parseFromString(await response.text(), "text/html");
