@@ -310,22 +310,35 @@ def address_text(address):
 
 
 def cart_review(user_id, lock=False):
-    # Checkout uses current, locked rows instead of prices from the browser.
-    items_query = (
-        db.select(CartItem, Product)
-        .outerjoin(Product, CartItem.product_id == Product.id)
-        .where(CartItem.user_id == user_id)
-        .order_by(CartItem.product_id, CartItem.id)
-    )
+    customer_cart = CartItem.user_id == user_id
+    cart_order = (CartItem.product_id, CartItem.id)
     address_query = (
         db.select(Address).where(Address.user_id == user_id)
         .order_by(Address.is_default.desc(), Address.id)
     )
     if lock:
-        items_query = items_query.with_for_update()
+        # PostgreSQL cannot lock the product side of a left join.
+        items = db.session.scalars(
+            db.select(CartItem).where(customer_cart).order_by(*cart_order).with_for_update()
+        ).all()
+        products_query = (
+            db.select(Product)
+            .where(Product.id.in_({item.product_id for item in items}))
+            .order_by(Product.id)
+            .with_for_update()
+        )
+        products = db.session.scalars(products_query).all() if items else []
+        products_by_id = {product.id: product for product in products}
+        rows = [(item, products_by_id.get(item.product_id)) for item in items]
         address_query = address_query.with_for_update()
+    else:
+        rows = db.session.execute(
+            db.select(CartItem, Product)
+            .outerjoin(Product, CartItem.product_id == Product.id)
+            .where(customer_cart)
+            .order_by(*cart_order)
+        ).all()
 
-    rows = db.session.execute(items_query).all()
     addresses = db.session.scalars(address_query).all()
     lines = {}
     for item, product in rows:

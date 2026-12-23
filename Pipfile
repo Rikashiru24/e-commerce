@@ -10,11 +10,14 @@ flask-migrate = "*"
 flask-login = "*"
 email-validator = "*"
 pillow = "*"
-pymysql = "*"
 python-dotenv = "*"
 pyjwt = "*"
 flask-wtf = "*"
 boto3 = "*"
+supabase = "*"
+gunicorn = "*"
+psycopg = {extras = ["binary"], version = "*"}
+pymysql = "*"
 
 [dev-packages]
 pytest = "*"
