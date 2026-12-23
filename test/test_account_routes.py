@@ -4,6 +4,7 @@ from app.models import User, Gender, Address
 from app.extensions import db
 from sqlalchemy import func
 from unittest.mock import patch
+import pytest
 
 # ---------------------------------------------------------
 # REGISTRATION
@@ -290,7 +291,7 @@ def test_add_address(auth_client, user, app):
     """POST /account/customer-addresses/add creates a new address."""
     data = {
         "recipient_name": "John Doe",
-        "phone": "1234567890",
+        "phone": "9123456789",
         "street_address": "123 Main St",
         "city": "Manila",
         "province": "Metro Manila",
@@ -306,6 +307,7 @@ def test_add_address(auth_client, user, app):
         addr = Address.query.filter_by(user_id=user.id).first()
         assert addr is not None
         assert addr.recipient_name == "John Doe"
+        assert addr.phone == "+639123456789"
         assert addr.is_default is True
 
 
@@ -345,7 +347,7 @@ def test_edit_address(auth_client, user, app):
 
     data = {
         "recipient_name": "New Name",
-        "phone": "0987654321",
+        "phone": "9876543210",
         "street_address": "New St",
         "city": "New City",
         "province": "New Province",
@@ -363,6 +365,57 @@ def test_edit_address(auth_client, user, app):
         updated = Address.query.get(addr_id)
         assert updated.recipient_name == "New Name"
         assert updated.city == "New City"
+        assert updated.phone == "+639876543210"
+
+
+@pytest.mark.parametrize("invalid_phone", ["912345678a", "912345678", "91234567890", "+649123456789", "8123456789"])
+def test_rejects_invalid_phone_updates(auth_client, user, app, invalid_phone):
+    with app.app_context():
+        address = Address(
+            user_id=user.id,
+            recipient_name="John Doe",
+            phone="+639123456789",
+            street_address="Old Street",
+            city="Manila",
+            province="Metro Manila",
+            postal_code="1000",
+        )
+        db.session.add(address)
+        db.session.commit()
+        address_id = address.id
+
+    address_data = {
+        "recipient_name": "New Name",
+        "phone": invalid_phone,
+        "street_address": "New Street",
+        "city": "Manila",
+        "province": "Metro Manila",
+        "postal_code": "1000",
+    }
+    profile_data = {
+        "first_name": "Johnny",
+        "last_name": "Doe",
+        "gender": "Male",
+        "email": "john@example.com",
+        "phone": invalid_phone,
+    }
+
+    for path, data in (
+        ("/account/customer-profile", profile_data),
+        ("/account/customer-addresses/add", address_data),
+        (f"/account/customer-addresses/{address_id}/edit", address_data),
+    ):
+        response = auth_client.post(path, data=data, follow_redirects=True)
+        assert response.status_code == 200
+        assert b'class="profile-flash danger"' in response.data
+        assert b"Enter 10 digits starting with 9 after +63." in response.data
+
+    with app.app_context():
+        assert db.session.get(User, user.id).first_name == "John"
+        addresses = Address.query.filter_by(user_id=user.id).all()
+        assert len(addresses) == 1
+        assert addresses[0].phone == "+639123456789"
+        assert addresses[0].street_address == "Old Street"
 
 
 def test_edit_address_not_found(auth_client, user):

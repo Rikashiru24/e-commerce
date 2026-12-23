@@ -7,7 +7,10 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from utils.decorators import token_required
 from utils.email_validator import check_email_validity
-from utils.phone_validator import PH_MOBILE_ERROR, parse_ph_mobile
+from utils.phone_validator import PH_MOBILE_ERROR, parse_ph_mobile, stored_ph_mobile_digits
+
+
+account_bp.add_app_template_filter(stored_ph_mobile_digits, "ph_mobile_digits")
 
 
 # =========================================
@@ -196,7 +199,7 @@ def customer_profile(payload):
         suffix = request.form.get("suffix", "").strip() or None
         gender_value = request.form.get("gender", "").strip()
         email = request.form.get("email", "").strip().lower()
-        phone = request.form.get("phone", "").strip() or None
+        phone_value = request.form.get("phone", "").strip()
 
         if not first_name or not last_name or not email or not gender_value:
             flash("Please complete all required fields.", "danger")
@@ -208,10 +211,17 @@ def customer_profile(payload):
             or len(email) > 120
             or (middle_name and len(middle_name) > 100)
             or (suffix and len(suffix) > 100)
-            or (phone and len(phone) > 20)
         ):
             flash("One or more fields exceed the allowed length.", "danger")
             return redirect(url_for("account.customer_profile"))
+
+        phone = parse_ph_mobile(phone_value)
+        if phone_value and phone is None:
+            flash(PH_MOBILE_ERROR, "danger")
+            return redirect(url_for("account.customer_profile"))
+
+        if not phone_value and user.phone and not stored_ph_mobile_digits(user.phone):
+            phone = user.phone
 
         try:
             gender = Gender(gender_value)
@@ -275,7 +285,7 @@ def add_customer_address(payload):
         return redirect(url_for("account.login_page"))
 
     recipient_name = request.form.get("recipient_name", "").strip()
-    phone = request.form.get("phone", "").strip()
+    phone_value = request.form.get("phone", "").strip()
     street_address = request.form.get("street_address", "").strip()
     city = request.form.get("city", "").strip()
     province = request.form.get("province", "").strip()
@@ -283,7 +293,7 @@ def add_customer_address(payload):
 
     if not all([
         recipient_name,
-        phone,
+        phone_value,
         street_address,
         city,
         province,
@@ -294,13 +304,17 @@ def add_customer_address(payload):
 
     if (
         len(recipient_name) > 100
-        or len(phone) > 20
         or len(street_address) > 255
         or len(city) > 100
         or len(province) > 100
         or len(postal_code) > 20
     ):
         flash("One or more address fields exceed the allowed length.", "danger")
+        return redirect(url_for("account.customer_profile"))
+
+    phone = parse_ph_mobile(phone_value)
+    if phone is None:
+        flash(PH_MOBILE_ERROR, "danger")
         return redirect(url_for("account.customer_profile"))
 
     try:
@@ -355,7 +369,7 @@ def edit_customer_address(payload, address_id):
         return redirect(url_for("account.customer_profile"))
 
     recipient_name = request.form.get("recipient_name", "").strip()
-    phone = request.form.get("phone", "").strip()
+    phone_value = request.form.get("phone", "").strip()
     street_address = request.form.get("street_address", "").strip()
     city = request.form.get("city", "").strip()
     province = request.form.get("province", "").strip()
@@ -363,7 +377,7 @@ def edit_customer_address(payload, address_id):
 
     if not all([
         recipient_name,
-        phone,
+        phone_value,
         street_address,
         city,
         province,
@@ -374,13 +388,17 @@ def edit_customer_address(payload, address_id):
 
     if (
         len(recipient_name) > 100
-        or len(phone) > 20
         or len(street_address) > 255
         or len(city) > 100
         or len(province) > 100
         or len(postal_code) > 20
     ):
         flash("One or more address fields exceed the allowed length.", "danger")
+        return redirect(url_for("account.customer_profile"))
+
+    phone = parse_ph_mobile(phone_value)
+    if phone is None:
+        flash(PH_MOBILE_ERROR, "danger")
         return redirect(url_for("account.customer_profile"))
 
     try:
