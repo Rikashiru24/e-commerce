@@ -113,6 +113,13 @@
             {{ pagination.total }} order{% if pagination.total != 1 %}s{% endif %} found
         </div>
 
+    {% set tracking_copy = {
+        'PENDING': ('Order Placed', 'Cash on Delivery order submitted.'),
+        'CONFIRMED': ('Confirmed & Preparing', 'The store verifies and packs your order.'),
+        'SHIPPED': ('Out for Delivery', 'Have the exact cash payment ready for your rider.'),
+        'DELIVERED': ('Delivered', 'Receive your parcel and pay in cash.')
+    } %}
+
     {% for order in pagination.items %}
 
         <article class="basket-panel order-card" id="order-{{ order.id }}">
@@ -158,55 +165,54 @@
             </div>
 
             {% if order.order_status in steps %}
-
                 {% set current = steps.index(order.order_status) %}
+                {% set delivered = order.order_status.name == 'DELIVERED' %}
 
-                <div class="customer-tracking">
-
-                    <h3>Order Tracking</h3>
-
-                    <ol class="customer-tracking-steps" aria-label="Order tracking">
-
+                <section class="customer-tracking" aria-labelledby="tracking-{{ order.id }}">
+                    <h3 id="tracking-{{ order.id }}">Cash on Delivery Timeline</h3>
+                    <ol class="customer-tracking-steps" role="list">
                         {% for step in steps %}
-
-                            <li
-                                class="tracking-step
-                                {% if loop.index0 < current %}completed
-                                {% elif step == order.order_status %}current
-                                {% endif %}"
-                                {% if step == order.order_status %}
-                                    aria-current="step"
-                                {% endif %}
-                            >
-
+                            {% set completed = delivered or loop.index0 < current %}
+                            {% set active = not delivered and loop.index0 == current %}
+                            {% set label, description = tracking_copy[step.name] %}
+                            <li class="tracking-step{% if completed %} completed{% elif active %} current{% endif %}"
+                                {% if active %}aria-current="step"{% endif %}>
                                 <span class="tracking-circle" aria-hidden="true">
+                                    {{ '✓' if completed else loop.index }}
+                                </span>
 
-                                    {% if loop.index0 < current or order.order_status.name == 'DELIVERED' %}
-                                        &#10003;
-                                    {% else %}
-                                        {{ loop.index }}
+                                <div class="tracking-copy">
+                                    <span class="tracking-label">{{ label }}</span>
+                                    {% if not active %}
+                                        <span class="tracking-step-state">{{ 'Completed' if completed else 'Upcoming' }}</span>
                                     {% endif %}
-
-                                </span>
-
-                                <span class="tracking-label">
-                                    {{ step.value }}
-                                </span>
-
+                                    <p class="tracking-description">
+                                        {% if delivered and loop.last %}
+                                            {% if order.payment_status.name == 'COLLECTED' %}
+                                                Parcel received and COD payment completed.
+                                            {% else %}
+                                                Parcel received. See the payment status above.
+                                            {% endif %}
+                                        {% elif active and step.name == 'SHIPPED' %}
+                                            Your rider is on the way. Have the exact cash ready.
+                                        {% else %}
+                                            {{ description }}
+                                        {% endif %}
+                                    </p>
+                                </div>
                             </li>
-
                         {% endfor %}
-
                     </ol>
-
-                </div>
-
-            {% else %}
-
+                </section>
+            {% elif order.order_status.name in ('CANCELLED', 'REJECTED', 'FAILED') %}
                 <div class="customer-order-warning">
-                    This order was cancelled. No payment is due.
+                    <h3>Order {{ order.order_status.value|lower }}</h3>
+                    <p>No Cash on Delivery payment is due.</p>
                 </div>
-
+            {% else %}
+                <div class="customer-order-warning">
+                    Tracking is unavailable for this order.
+                </div>
             {% endif %}
 
             <div class="customer-order-items">
