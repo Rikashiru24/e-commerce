@@ -22,33 +22,21 @@ from utils.decorators import token_required, verify_access_token
 # HOMEPAGE
 # =========================================
 
+def storefront_user():
+    token = request.cookies.get("access_token")
+    if not token:
+        return None
+
+    payload = verify_access_token(token)
+    if not payload or db.session.get(TokenBlocklist, payload["jti"]):
+        return None
+
+    return db.session.get(User, int(payload["sub"]))
+
+
 @shop_bp.route("/", methods=["GET"])
 def homepage():
-
-    # =========================================
-    # AUTHENTICATED CUSTOMER
-    # =========================================
-
-    user = None
-
-    token = request.cookies.get("access_token")
-
-    if token:
-
-        payload = verify_access_token(token)
-
-        if payload:
-
-            revoked_token = TokenBlocklist.query.filter_by(
-                jti=payload["jti"]
-            ).first()
-
-            if not revoked_token:
-
-                user = User.query.filter_by(
-                    id=int(payload["sub"])
-                ).first()
-
+    user = storefront_user()
     # =========================================
     # SEARCH AND FILTER PARAMETERS
     # =========================================
@@ -184,6 +172,28 @@ def homepage():
         slider_max=slider_max,
     )
 
+
+@shop_bp.get("/product/<int:product_id>")
+def product_detail(product_id):
+    product = db.get_or_404(Product, product_id)
+    user = storefront_user()
+    cart_quantity = 0
+    if user and not user.is_admin:
+        cart_quantity = db.session.scalar(
+            db.select(func.sum(CartItem.quantity)).where(
+                CartItem.user_id == user.id,
+                CartItem.product_id == product.id,
+            )
+        ) or 0
+
+    return render_template(
+        "product_detail.html",
+        product=product,
+        user=user,
+        quantity_limit=max(0, product.stock - max(0, cart_quantity)),
+    )
+
+
 # Customer access and form checks
 class OrderError(ValueError):
     """A message that is safe to show to the shopper or admin."""
@@ -279,10 +289,12 @@ def change_cart(user):
         )
         if product is None:
             raise OrderError("Product not found.")
-        if action == "add":
-            quantity = 1 + sum(item.quantity for item in items)
+        if action == "add" and "quantity" not in request.form:
+            quantity = 1
         else:
             quantity = positive_number("quantity", "Enter a positive whole number.")
+        if action == "add":
+            quantity += sum(item.quantity for item in items)
         if quantity < 1 or quantity > product.stock:
             raise OrderError(f"Only {max(0, product.stock)} available for {product.name}.")
 

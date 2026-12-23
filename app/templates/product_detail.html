@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | E-Commerce Market{% endblock %}
+
+{% block body %}
+<main class="product-detail">
+    <nav class="product-detail-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="{{ url_for('shop.homepage') }}">Home</a></li>
+            <li>
+                <span aria-hidden="true">›</span>
+                <a href="{{ url_for('shop.homepage', category=product.category.name, _anchor='products') }}">
+                    {{ product.category.name }}
+                </a>
+            </li>
+            <li>
+                <span aria-hidden="true">›</span>
+                <span aria-current="page">{{ product.name }}</span>
+            </li>
+        </ol>
+    </nav>
+
+    <div class="product-detail-grid">
+        <div class="product-detail-media">
+            {% if product.image_filename and product.image_filename.startswith('http') %}
+                <img src="{{ product.image_filename }}" alt="{{ product.name }}">
+            {% elif product.image_filename and product.image_filename != 'default.png' %}
+                <img src="{{ url_for('static', filename='images/' ~ product.image_filename) }}"
+                     alt="{{ product.name }}">
+            {% else %}
+                <div class="product-image-placeholder" aria-hidden="true">{{ product.name[0]|upper }}</div>
+            {% endif %}
+        </div>
+
+        <section class="product-detail-info" aria-labelledby="product-title">
+            <span class="product-category">{{ product.category.name }}</span>
+            <h1 id="product-title">{{ product.name }}</h1>
+            <p class="product-price">₱{{ "{:,.2f}".format(product.price) }}</p>
+
+            {% if product.stock > 0 %}
+                <p class="stock-status">{{ product.stock }} {{ 'piece' if product.stock == 1 else 'pieces' }} available</p>
+            {% else %}
+                <p class="stock-status unavailable">Out of Stock</p>
+            {% endif %}
+
+            {% if product.description is defined and product.description %}
+                <div class="product-detail-description">
+                    <h2>Description</h2>
+                    <p>{{ product.description }}</p>
+                </div>
+            {% endif %}
+
+            {% if product.stock > 0 and not user %}
+                <a class="add-cart-btn" href="{{ url_for('account.login_page') }}">Sign in to add to cart</a>
+            {% elif product.stock > 0 and not user.is_admin %}
+                {% if quantity_limit > 0 %}
+                    <form class="product-detail-form" method="post" action="{{ url_for('shop.change_cart') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="order_token" value="{{ order_token() }}">
+                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <div class="product-detail-quantity">
+                            <label for="product-quantity">Quantity</label>
+                            <input id="product-quantity" name="quantity" type="number"
+                                   min="1" max="{{ quantity_limit }}" value="1" required>
+                        </div>
+                        <button type="submit" class="add-cart-btn">Add to Cart</button>
+                    </form>
+                {% else %}
+                    <p class="product-detail-cart-note">Your cart already contains the available stock.</p>
+                    <a class="add-cart-btn" href="{{ url_for('shop.cart_page') }}">View Cart</a>
+                {% endif %}
+            {% endif %}
+        </section>
+    </div>
+</main>
+{% endblock %}

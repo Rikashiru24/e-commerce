@@ -135,7 +135,9 @@
                         <article class="product-card">
 
                             <!-- PRODUCT IMAGE -->
-                            <div class="product-image">
+                            <a class="product-image product-image-link"
+                               href="{{ url_for('shop.product_detail', product_id=product.id) }}"
+                               aria-label="{{ product.name }}">
 
                                 {% if product.image_filename and product.image_filename.startswith('http') %}
 
@@ -161,7 +163,7 @@
 
                                 {% endif %}
 
-                            </div>
+                            </a>
 
                             <!-- PRODUCT INFORMATION -->
                             <div class="product-info">
@@ -171,7 +173,7 @@
                                 </span>
 
                                 <h3 class="product-name">
-                                    {{ product.name }}
+                                    <a href="{{ url_for('shop.product_detail', product_id=product.id) }}">{{ product.name }}</a>
                                 </h3>
 
                                 <p class="product-price">
