@@ -34,7 +34,14 @@ def registration():
     password = request.form.get("password", "")
     confirm_password = request.form.get("confirm_password", "")
 
-    if not all([first_name, last_name, gender_value, email, password, confirm_password]):
+    if not all((
+        first_name,
+        last_name,
+        gender_value,
+        email,
+        password.strip(),
+        confirm_password.strip(),
+    )):
         flash("Please complete all required fields.", "error")
         return redirect(url_for("account.register_page"))
 
@@ -135,7 +142,11 @@ def account_settings(payload):
         new_password = request.form.get("new_password", "")
         confirm_password = request.form.get("confirm_password", "")
 
-        if not current_password or not new_password or not confirm_password:
+        if not all((
+            current_password.strip(),
+            new_password.strip(),
+            confirm_password.strip(),
+        )):
             flash("Please complete all password fields.", "danger")
             return redirect(url_for("account.account_settings"))
 

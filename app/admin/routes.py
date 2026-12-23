@@ -49,6 +49,21 @@ def is_allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+def product_image_error(image_file):
+    if image_file is None or not image_file.filename:
+        return None
+
+    if not is_allowed_file(image_file.filename):
+        return "Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed."
+
+    first_byte = image_file.stream.read(1)
+    image_file.stream.seek(0)
+    if not first_byte:
+        return "The selected image is empty. Choose a non-empty image."
+
+    return None
+
+
 def upload_to_s3(file):
     bucket = os.getenv("AWS_BUCKET_NAME")
     region = os.getenv("AWS_REGION")
@@ -400,7 +415,7 @@ def reports_page(payload):
 def create_products(payload):
     product_name = (request.form.get("product-name") or "").strip()
     raw_price = (request.form.get("price") or "").strip()
-    raw_stock = (request.form.get("stock") or "0").strip()
+    raw_stock = request.form.get("stock", "").strip()
     image_file = request.files.get("image")
     selected_category = request.form.get("category-name")
     new_category = request.form.get("new-category", "").strip()
@@ -450,8 +465,9 @@ def create_products(payload):
         flash("Please select a valid category.", "danger")
         return redirect(url_for("admin.product_page"))
 
-    if image_file and image_file.filename != "" and not is_allowed_file(image_file.filename):
-        flash("Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger")
+    image_error = product_image_error(image_file)
+    if image_error:
+        flash(image_error, "danger")
         return redirect(url_for("admin.product_page"))
 
     uploaded_s3_key = None
@@ -531,8 +547,9 @@ def update_product(payload, product_id):
         flash("Please select a valid category.", "danger")
         return redirect(url_for("admin.product_page"))
 
-    if image_file and image_file.filename != "" and not is_allowed_file(image_file.filename):
-        flash("Invalid image type. Only PNG, JPG, JPEG, and WEBP are allowed.", "danger")
+    image_error = product_image_error(image_file)
+    if image_error:
+        flash(image_error, "danger")
         return redirect(url_for("admin.product_page"))
 
     uploaded_s3_key = None

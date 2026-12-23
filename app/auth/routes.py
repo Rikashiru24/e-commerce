@@ -22,6 +22,10 @@ def login():
     password = request.form.get("password", "")
     remember = request.form.get("remember") == "1"
 
+    if not email or not password.strip():
+        flash("Enter your email and password.", "danger")
+        return render_template("auth/login.html"), 401
+
     user = User.query.filter_by(email=email).first()
 
     if not user or not user.check_password(password):
